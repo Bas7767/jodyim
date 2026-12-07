@@ -20,7 +20,8 @@
       --emerald-bg: rgba(16, 185, 129, 0.15);
       --rose: #f43f5e;
       --rose-bg: rgba(244, 63, 94, 0.15);
-      --amber: #f59e0b;
+      --blue: #3b82f6;
+      --blue-bg: rgba(59, 130, 246, 0.15);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
@@ -85,7 +86,7 @@
       flex: 1; padding: 11px 0; border-radius: 12px; font-size: 13px; font-weight: 700;
       border: 1px solid var(--border-color); cursor: pointer; transition: 0.15s;
     }
-    .tab-summary-active { background: #3b82f6; color: #fff; border-color: #3b82f6; }
+    .tab-summary-active { background: var(--blue); color: #fff; border-color: var(--blue); }
     .tab-loans-active { background: var(--emerald-dark); color: #fff; border-color: var(--emerald-dark); }
     .tab-yt-active { background: var(--rose); color: #fff; border-color: var(--rose); }
     .tab-inactive { background: var(--bg-card); color: var(--text-muted); }
@@ -101,20 +102,29 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
     }
-    .item-info { display: flex; flex-direction: column; gap: 3px; max-width: 60%; }
+    .item-info { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
     .item-name { font-size: 16px; font-weight: 800; color: var(--text-main); word-break: break-word; }
     .item-sub { font-size: 12px; color: var(--text-muted); }
+    .item-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; align-items: center; }
     .item-note {
       font-size: 11px; color: var(--emerald); background: var(--emerald-bg);
-      padding: 2px 8px; border-radius: 6px; display: inline-block; margin-top: 4px; width: fit-content;
+      padding: 2px 8px; border-radius: 6px; word-break: break-word;
     }
-    .item-right { display: flex; align-items: center; gap: 10px; }
-    .item-amount-loan { font-size: 18px; font-weight: 900; color: var(--emerald); }
+    .btn-view-slip {
+      font-size: 11px; color: #60a5fa; background: var(--blue-bg);
+      border: 1px solid rgba(59, 130, 246, 0.3); padding: 2px 8px; border-radius: 6px;
+      cursor: pointer; font-weight: 700;
+    }
+    .btn-view-slip:active { transform: scale(0.95); }
+
+    .item-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .item-amount-loan { font-size: 17px; font-weight: 900; color: var(--emerald); }
 
     .btn-action-loan {
       background: var(--emerald-bg); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.3);
-      font-size: 12px; font-weight: 800; padding: 8px 12px; border-radius: 12px; cursor: pointer;
+      font-size: 12px; font-weight: 800; padding: 8px 11px; border-radius: 12px; cursor: pointer;
     }
     .btn-action-loan:active { transform: scale(0.95); }
 
@@ -140,28 +150,46 @@
 
     /* Modals */
     .modal-overlay {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75); display: none;
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8); display: none;
       align-items: center; justify-content: center; padding: 16px; z-index: 60;
       backdrop-filter: blur(4px);
     }
     .modal-overlay.active { display: flex; }
     .modal-content {
       background: var(--bg-card); border: 1px solid var(--border-color);
-      width: 100%; max-width: 400px; border-radius: 24px; padding: 24px;
-      animation: modalSlideUp .2s ease-out;
+      width: 100%; max-width: 400px; max-height: 90vh; overflow-y: auto;
+      border-radius: 24px; padding: 22px; animation: modalSlideUp .2s ease-out;
     }
     @keyframes modalSlideUp { from { transform: translateY(16px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-    .modal-title { font-size: 18px; font-weight: 900; margin-bottom: 16px; color: #fff; }
+    .modal-title { font-size: 18px; font-weight: 900; margin-bottom: 14px; color: #fff; }
 
-    .form-group { margin-bottom: 14px; }
-    .form-label { font-size: 12px; color: var(--text-muted); font-weight: 700; display: block; margin-bottom: 6px; }
+    .form-group { margin-bottom: 12px; }
+    .form-label { font-size: 12px; color: var(--text-muted); font-weight: 700; display: block; margin-bottom: 5px; }
     .form-input, .form-textarea {
       width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); color: #fff;
-      border-radius: 12px; padding: 11px 14px; font-size: 15px; outline: none; font-family: inherit;
+      border-radius: 12px; padding: 10px 14px; font-size: 15px; outline: none; font-family: inherit;
     }
     .form-input:focus, .form-textarea:focus { border-color: var(--emerald); }
     .form-textarea { height: 110px; resize: none; font-family: monospace; font-size: 12px; }
     input[type="datetime-local"]::-webkit-calendar-picker-indicator { filter: invert(1); }
+
+    /* File Upload & Preview */
+    .upload-box {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; padding: 12px; border: 1px dashed #475569; border-radius: 12px;
+      background: var(--bg-main); color: var(--text-muted); font-size: 13px; font-weight: 700;
+      cursor: pointer; text-align: center;
+    }
+    .upload-box:active { border-color: var(--emerald); color: var(--emerald); }
+    .preview-wrapper {
+      position: relative; margin-top: 8px; border-radius: 12px; overflow: hidden;
+      border: 1px solid var(--border-color); background: #000; text-align: center;
+    }
+    .preview-img { max-height: 160px; max-width: 100%; object-fit: contain; display: block; margin: 0 auto; }
+    .btn-remove-img {
+      position: absolute; top: 6px; right: 6px; background: rgba(244, 63, 94, 0.9);
+      color: #fff; border: none; border-radius: 8px; padding: 4px 8px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
 
     .chip-container { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .chip-btn {
@@ -169,7 +197,7 @@
       border: 1px solid rgba(16, 185, 129, 0.3); padding: 4px 10px; border-radius: 8px; cursor: pointer; font-weight: 600;
     }
 
-    .modal-btns { display: flex; gap: 8px; margin-top: 20px; }
+    .modal-btns { display: flex; gap: 8px; margin-top: 18px; }
     .btn-modal { flex: 1; padding: 12px 0; border-radius: 12px; font-size: 15px; font-weight: 800; border: none; cursor: pointer; }
     .btn-modal-cancel { background: var(--bg-elevated); color: var(--text-muted); }
     .btn-modal-save-loan { background: var(--emerald-dark); color: #fff; }
@@ -263,12 +291,23 @@
         <input type="number" id="borrowAmount" placeholder="0" class="form-input" style="font-size:22px; font-weight:800; color:var(--emerald);">
       </div>
       <div class="form-group">
-        <label class="form-label">วันที่ยืม (ค่าเริ่มต้นคือตอนนี้ แก้ย้อนหลังได้)</label>
+        <label class="form-label">วันที่ยืม (แก้ย้อนหลังได้)</label>
         <input type="datetime-local" id="borrowDate" class="form-input" style="font-size:14px;">
       </div>
       <div class="form-group">
         <label class="form-label">หมายเหตุ (ไม่บังคับ)</label>
         <input type="text" id="borrowNote" placeholder="เช่น ค่าข้าว, ค่าตั๋วหนัง" class="form-input" style="font-size:14px;">
+      </div>
+      <div class="form-group">
+        <label class="form-label">แนบหลักฐาน สลิป / แชท (ไม่บังคับ)</label>
+        <input type="file" id="borrowImageInput" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
+        <label for="borrowImageInput" id="uploadLabel" class="upload-box">
+          📷 แตะเพื่อเลือกรูปหลักฐาน
+        </label>
+        <div id="imagePreviewBox" class="preview-wrapper hidden">
+          <img id="imagePreview" class="preview-img" src="" alt="Preview">
+          <button type="button" onclick="clearSelectedImage()" class="btn-remove-img">✕ ลบรูป</button>
+        </div>
       </div>
       <div class="modal-btns">
         <button onclick="closeModal('loanModal')" class="btn-modal btn-modal-cancel">ยกเลิก</button>
@@ -311,12 +350,22 @@
     </div>
   </div>
 
+  <!-- Modal 4: ดูรูปหลักฐาน (Slip Viewer) -->
+  <div id="slipModal" class="modal-overlay" onclick="closeModal('slipModal')">
+    <div class="modal-content" style="text-align:center; padding:16px;" onclick="event.stopPropagation()">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 id="slipModalTitle" style="font-size:15px; font-weight:800; color:#fff;">หลักฐานการยืม</h3>
+        <button onclick="closeModal('slipModal')" style="background:var(--bg-elevated); border:none; color:#fff; width:30px; height:30px; border-radius:9999px; cursor:pointer; font-weight:bold;">✕</button>
+      </div>
+      <img id="slipModalImg" src="" alt="หลักฐาน" style="max-width:100%; max-height:70vh; border-radius:12px; object-fit:contain;">
+    </div>
+  </div>
+
   <script>
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('sw.js');
     }
 
-    // โหลดและทำความสะอาดข้อมูลเก่าป้องกัน Error
     let rawLoans = [];
     let rawYt = [];
     try {
@@ -329,7 +378,8 @@
       name: String(l.name || 'ไม่ระบุชื่อ').trim(),
       amount: Number(l.amount) || 0,
       date: l.date || new Date().toISOString().slice(0, 16),
-      note: l.note ? String(l.note) : ''
+      note: l.note ? String(l.note) : '',
+      image: l.image || ''
     })).filter(l => l.amount > 0) : [];
 
     let ytMembers = Array.isArray(rawYt) ? rawYt.map((m, idx) => ({
@@ -339,10 +389,16 @@
       unpaidMonths: Number(m.unpaidMonths) || 0
     })) : [];
 
+    let currentUploadedImage = '';
+
     function saveData() {
-      localStorage.setItem('jodyim_loans', JSON.stringify(loans));
-      localStorage.setItem('jodyim_yt', JSON.stringify(ytMembers));
-      renderAll();
+      try {
+        localStorage.setItem('jodyim_loans', JSON.stringify(loans));
+        localStorage.setItem('jodyim_yt', JSON.stringify(ytMembers));
+        renderAll();
+      } catch (e) {
+        alert('⚠️ พื้นที่จัดเก็บในเบราว์เซอร์เต็ม (อาจเกิดจากรูปภาพเยอะเกินไป) กรุณาลบรายการเก่าหรือสำรองข้อมูล');
+      }
     }
 
     function switchTab(tab) {
@@ -359,6 +415,56 @@
       document.getElementById(id).classList.remove('active');
     }
 
+    // ย่อขนาดรูปภาพอัตโนมัติก่อนเก็บ (Max width 720px, JPEG 0.7)
+    function handleImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const MAX_WIDTH = 720;
+          let width = img.width;
+          let height = img.height;
+
+          if (width > MAX_WIDTH) {
+            height = Math.round((height * MAX_WIDTH) / width);
+            width = MAX_WIDTH;
+          }
+
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+
+          currentUploadedImage = canvas.toDataURL('image/jpeg', 0.7);
+          document.getElementById('imagePreview').src = currentUploadedImage;
+          document.getElementById('imagePreviewBox').classList.remove('hidden');
+          document.getElementById('uploadLabel').classList.add('hidden');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearSelectedImage() {
+      currentUploadedImage = '';
+      document.getElementById('borrowImageInput').value = '';
+      document.getElementById('imagePreview').src = '';
+      document.getElementById('imagePreviewBox').classList.add('hidden');
+      document.getElementById('uploadLabel').classList.remove('hidden');
+    }
+
+    function openSlipModal(id) {
+      const item = loans.find(l => l.id === id);
+      if (!item || !item.image) return;
+      document.getElementById('slipModalTitle').innerText = `หลักฐาน: ${item.name} (${item.amount.toLocaleString()} ฿)`;
+      document.getElementById('slipModalImg').src = item.image;
+      document.getElementById('slipModal').classList.add('active');
+    }
+
     function openLoanModal() {
       const now = new Date();
       now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
@@ -366,6 +472,7 @@
       document.getElementById('borrowerName').value = '';
       document.getElementById('borrowAmount').value = '';
       document.getElementById('borrowNote').value = '';
+      clearSelectedImage();
 
       const uniqueNames = [...new Set([...loans.map(l => l.name), ...ytMembers.map(m => m.name)])];
       document.getElementById('recentNames').innerHTML = uniqueNames.map(name =>
@@ -385,7 +492,14 @@
         return alert('กรุณากรอกชื่อและจำนวนเงินให้ถูกต้อง');
       }
 
-      loans.unshift({ id: Date.now(), name, amount, date, note });
+      loans.unshift({
+        id: Date.now(),
+        name,
+        amount,
+        date,
+        note,
+        image: currentUploadedImage
+      });
       saveData();
       closeModal('loanModal');
     }
@@ -459,7 +573,7 @@
       document.getElementById('subTotalLoan').innerText = totalLoans.toLocaleString() + ' ฿';
       document.getElementById('subTotalYt').innerText = totalYt.toLocaleString() + ' ฿';
 
-      // 1. Render Tab: Dashboard สรุปรวมรายคน (Summary)
+      // 1. Render Tab: Dashboard สรุปรวมรายคน
       const personMap = {};
       loans.forEach(l => {
         if (!personMap[l.name]) personMap[l.name] = { name: l.name, loan: 0, yt: 0, count: 0 };
@@ -486,7 +600,7 @@
           if (p.yt > 0) badges += `<span class="badge-tag" style="background:var(--rose-bg); color:var(--rose);">YT ${p.yt.toLocaleString()} ฿</span>`;
           return `
             <div class="item-card">
-              <div class="item-info" style="max-width:68%;">
+              <div class="item-info">
                 <p class="item-name">${p.name}</p>
                 <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:4px;">${badges}</div>
               </div>
@@ -498,19 +612,21 @@
         }).join('');
       }
 
-      // 2. Render Tab: รายการยืมแยกตามบิล (Loans)
+      // 2. Render Tab: รายการยืมแยกตามบิล
       const loanListEl = document.getElementById('section-loans');
       if (loans.length === 0) {
         loanListEl.innerHTML = `<p class="empty-text">ยังไม่มีรายการค้างยืม 🎉</p>`;
       } else {
         loanListEl.innerHTML = loans.map(l => {
           const noteHtml = l.note ? `<span class="item-note">📝 ${l.note}</span>` : '';
+          const slipBtnHtml = l.image ? `<button onclick="openSlipModal(${l.id})" class="btn-view-slip">📎 ดูสลิป</button>` : '';
+          const tagsRow = (noteHtml || slipBtnHtml) ? `<div class="item-tags">${noteHtml}${slipBtnHtml}</div>` : '';
           return `
             <div class="item-card">
               <div class="item-info">
                 <p class="item-name">${l.name}</p>
                 <p class="item-sub">ยืมเมื่อ ${formatThaiDate(l.date)}</p>
-                ${noteHtml}
+                ${tagsRow}
               </div>
               <div class="item-right">
                 <span class="item-amount-loan">${l.amount.toLocaleString()} ฿</span>
