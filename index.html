@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#0f172a">
-  <title>จดยืม - บันทึกยอดเงิน</title>
+  <title>ใครยืมวะ - บันทึกยอดเงิน</title>
   <link rel="manifest" href="manifest.json">
 
   <style>
@@ -45,8 +45,17 @@
       border-bottom-left-radius: 28px;
       border-bottom-right-radius: 28px;
     }
-    .app-header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .app-header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .app-title { font-size: 20px; font-weight: 800; display: flex; align-items: center; gap: 8px; color: #fff; }
+
+    .sync-badge {
+      font-size: 11px; padding: 3px 9px; border-radius: 9999px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 5px; margin-bottom: 12px;
+      background: var(--bg-elevated); color: var(--text-muted); border: 1px solid var(--border-color);
+    }
+    .sync-ok { background: var(--emerald-bg); color: var(--emerald); border-color: rgba(16,185,129,0.3); }
+    .sync-ing { background: var(--amber-bg); color: var(--amber); border-color: rgba(245,158,11,0.3); }
+    .sync-err { background: var(--rose-bg); color: var(--rose); border-color: rgba(244,63,94,0.3); }
 
     .btn-top {
       border: 1px solid var(--border-color);
@@ -54,7 +63,7 @@
       color: var(--text-main);
       cursor: pointer;
       border-radius: 9999px;
-      padding: 6px 12px;
+      padding: 6px 11px;
       font-weight: 700;
       font-size: 12px;
       transition: 0.15s;
@@ -216,12 +225,14 @@
     <!-- Header & Dashboard -->
     <div class="app-header">
       <div class="app-header-top">
-        <h1 class="app-title">📒 จดยืม</h1>
+        <h1 class="app-title">🤔 ใครยืมวะ</h1>
         <div style="display:flex; gap:6px;">
-          <button onclick="openImportModal()" class="btn-top">⬇ นำเข้า</button>
-          <button onclick="exportData()" class="btn-top">สำรองข้อมูล</button>
+          <button onclick="openDriveModal()" class="btn-top">☁️ ตั้งค่า Drive</button>
+          <button onclick="pullFromDrive(true)" class="btn-top">🔄 ซิงก์</button>
         </div>
       </div>
+
+      <div id="syncStatus" class="sync-badge">🟡 กำลังเชื่อมต่อ Google Drive...</div>
 
       <div class="dashboard-card">
         <p class="dashboard-label">ยอดรอรับคืนทั้งหมด</p>
@@ -323,7 +334,7 @@
     </div>
   </div>
 
-  <!-- Modal 2: บันทึกการคืนเงิน (พร้อมแนบสลิปคืนไม่บังคับ) -->
+  <!-- Modal 2: บันทึกการคืนเงิน -->
   <div id="repayModal" class="modal-overlay">
     <div class="modal-content">
       <h2 id="repayModalTitle" class="modal-title">บันทึกการรับเงินคืน</h2>
@@ -372,22 +383,29 @@
     </div>
   </div>
 
-  <!-- Modal 4: นำเข้าข้อมูล -->
-  <div id="importModal" class="modal-overlay">
+  <!-- Modal 4: ตั้งค่าเชื่อมต่อ Google Drive -->
+  <div id="driveModal" class="modal-overlay">
     <div class="modal-content">
-      <h2 class="modal-title">กู้คืนข้อมูลสำรอง</h2>
+      <h2 class="modal-title">☁️ เชื่อมต่อ Google Drive</h2>
       <div class="form-group">
-        <label class="form-label">วางข้อความ JSON ที่สำรองไว้ลงในช่องนี้</label>
-        <textarea id="importText" placeholder='{"loans":[...],"ytMembers":[...]}' class="form-textarea"></textarea>
+        <label class="form-label">ลิงก์ Web App URL จาก Google Apps Script</label>
+        <input type="url" id="driveUrlInput" placeholder="https://script.google.com/macros/s/..." class="form-input" style="font-size:13px;">
+      </div>
+      <p style="font-size:11px; color:var(--text-muted); margin-bottom:12px;">
+        * ระบบเชื่อมต่อลิงก์ของคุุณไว้ให้อัตโนมัติแล้ว ทุกครั้งที่บันทึกหรือคืนเงินจะอัปเดตไฟล์ <b>kraiyuemwa_backup.json</b> ลงใน Google Drive ทันที
+      </p>
+      <div style="display:flex; gap:6px; margin-bottom:10px;">
+        <button onclick="pushToDrive()" class="btn-top" style="flex:1; padding:10px; border-radius:10px;">⬆ ส่งข้อมูลขึ้น Drive ทันที</button>
+        <button onclick="pullFromDrive(true)" class="btn-top" style="flex:1; padding:10px; border-radius:10px;">⬇ ดึงข้อมูลจาก Drive</button>
       </div>
       <div class="modal-btns">
-        <button onclick="closeModal('importModal')" class="btn-modal btn-modal-cancel">ยกเลิก</button>
-        <button onclick="confirmImport()" class="btn-modal btn-modal-save-loan">ยืนยันกู้คืน</button>
+        <button onclick="closeModal('driveModal')" class="btn-modal btn-modal-cancel">ปิด</button>
+        <button onclick="saveDriveUrl()" class="btn-modal btn-modal-save-loan">บันทึกลิงก์</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal 5: ดูรูปหลักฐาน (Slip Viewer) -->
+  <!-- Modal 5: ดูรูปหลักฐาน -->
   <div id="slipModal" class="modal-overlay" onclick="closeModal('slipModal')">
     <div class="modal-content" style="text-align:center; padding:16px;" onclick="event.stopPropagation()">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
@@ -401,6 +419,13 @@
   <script>
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('sw.js');
+    }
+
+    // ฝังลิงก์ Google Apps Script ของคุณไว้ถาวร
+    const DEFAULT_DRIVE_URL = 'https://script.google.com/macros/s/AKfycbwL_3fRrvmyFIHza_w8fSoii7SelYn-btwMPCTH5nj087ABv4M-Dqck-K58evot9Zs4sA/exec';
+    let driveUrl = localStorage.getItem('jodyim_drive_url') || DEFAULT_DRIVE_URL;
+    if (!localStorage.getItem('jodyim_drive_url')) {
+      localStorage.setItem('jodyim_drive_url', DEFAULT_DRIVE_URL);
     }
 
     let rawLoans = [], rawYt = [], rawHistory = [];
@@ -427,20 +452,108 @@
     })) : [];
 
     let repayHistory = Array.isArray(rawHistory) ? rawHistory : [];
+    let lastUpdated = Number(localStorage.getItem('jodyim_updated')) || 0;
 
     let borrowImageTemp = '';
     let repayImageTemp = '';
-    let activeRepayTarget = null; // { type: 'loan' | 'yt', id: number }
+    let activeRepayTarget = null;
 
-    function saveData() {
+    function setSyncStatus(type, text) {
+      const el = document.getElementById('syncStatus');
+      el.className = 'sync-badge ' + (type === 'ok' ? 'sync-ok' : type === 'ing' ? 'sync-ing' : type === 'err' ? 'sync-err' : '');
+      el.innerText = text;
+    }
+
+    function saveData(syncCloud = true) {
+      lastUpdated = Date.now();
       try {
         localStorage.setItem('jodyim_loans', JSON.stringify(loans));
         localStorage.setItem('jodyim_yt', JSON.stringify(ytMembers));
         localStorage.setItem('jodyim_history', JSON.stringify(repayHistory));
-        renderAll();
+        localStorage.setItem('jodyim_updated', String(lastUpdated));
       } catch (e) {
-        alert('⚠️ พื้นที่จัดเก็บในเบราว์เซอร์เต็ม กรุณาล้างประวัติเก่าหรือสำรองข้อมูล');
+        console.warn('LocalStorage เต็ม แต่กำลังส่งขึ้น Google Drive');
       }
+      renderAll();
+      if (syncCloud && driveUrl) {
+        pushToDrive();
+      }
+    }
+
+    async function pushToDrive() {
+      if (!driveUrl) return;
+      setSyncStatus('ing', '🟡 กำลังบันทึกขึ้น Google Drive...');
+      try {
+        const payload = JSON.stringify({
+          updatedAt: lastUpdated,
+          loans,
+          ytMembers,
+          repayHistory
+        });
+        await fetch(driveUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain' },
+          body: payload
+        });
+        const timeStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+        setSyncStatus('ok', `🟢 ซิงก์ Google Drive ล่าสุด ${timeStr} น.`);
+      } catch (err) {
+        setSyncStatus('err', '🔴 ซิงก์ไม่สำเร็จ (บันทึกในเครื่องแล้ว)');
+      }
+    }
+
+    async function pullFromDrive(manual = false) {
+      if (!driveUrl) {
+        setSyncStatus('', '⚪ ยังไม่ได้เชื่อมต่อ Google Drive');
+        return;
+      }
+      setSyncStatus('ing', '🟡 กำลังดึงข้อมูลจาก Google Drive...');
+      try {
+        const res = await fetch(driveUrl);
+        const data = await res.json();
+
+        if (data.status === 'empty') {
+          if (loans.length > 0 || ytMembers.length > 0) {
+            await pushToDrive();
+          } else {
+            setSyncStatus('ok', '🟢 เชื่อมต่อ Google Drive แล้ว');
+          }
+          return;
+        }
+
+        if (Array.isArray(data.loans) && Array.isArray(data.ytMembers)) {
+          const cloudTime = Number(data.updatedAt) || 0;
+          if (manual || cloudTime >= lastUpdated) {
+            loans = data.loans;
+            ytMembers = data.ytMembers;
+            repayHistory = Array.isArray(data.repayHistory) ? data.repayHistory : [];
+            lastUpdated = cloudTime || Date.now();
+            localStorage.setItem('jodyim_loans', JSON.stringify(loans));
+            localStorage.setItem('jodyim_yt', JSON.stringify(ytMembers));
+            localStorage.setItem('jodyim_history', JSON.stringify(repayHistory));
+            localStorage.setItem('jodyim_updated', String(lastUpdated));
+            renderAll();
+          }
+          const timeStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+          setSyncStatus('ok', `🟢 ซิงก์ Google Drive ล่าสุด ${timeStr} น.`);
+        }
+      } catch (err) {
+        setSyncStatus('err', '🔴 ออฟไลน์ (ใช้ข้อมูลในเครื่อง)');
+      }
+    }
+
+    function openDriveModal() {
+      document.getElementById('driveUrlInput').value = driveUrl;
+      document.getElementById('driveModal').classList.add('active');
+    }
+
+    function saveDriveUrl() {
+      const url = document.getElementById('driveUrlInput').value.trim() || DEFAULT_DRIVE_URL;
+      driveUrl = url;
+      localStorage.setItem('jodyim_drive_url', url);
+      closeModal('driveModal');
+      pullFromDrive(true);
     }
 
     function switchTab(tab) {
@@ -459,7 +572,6 @@
       document.getElementById(id).classList.remove('active');
     }
 
-    // ย่อขนาดรูปภาพอัตโนมัติ (ใช้ร่วมกันทั้งตอนยืมและตอนคืน)
     function handleImageUpload(event, mode) {
       const file = event.target.files[0];
       if (!file) return;
@@ -528,7 +640,6 @@
       document.getElementById('slipModal').classList.add('active');
     }
 
-    // --- ส่วนเพิ่มยอดยืม ---
     function openLoanModal() {
       const now = new Date();
       now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
@@ -564,11 +675,10 @@
         note,
         image: borrowImageTemp
       });
-      saveData();
+      saveData(true);
       closeModal('loanModal');
     }
 
-    // --- ส่วนรับเงินคืน (พร้อมแนบสลิปคืน) ---
     function openRepayLoanModal(id) {
       const item = loans.find(l => l.id === id);
       if (!item) return;
@@ -641,11 +751,10 @@
         });
       }
 
-      saveData();
+      saveData(true);
       closeModal('repayModal');
     }
 
-    // --- ส่วน YouTube ---
     function openYtMemberModal() {
       document.getElementById('ytMemberName').value = '';
       document.getElementById('ytMemberFee').value = '65';
@@ -657,7 +766,7 @@
       const fee = parseFloat(document.getElementById('ytMemberFee').value) || 65;
       if (!name) return alert('กรุณากรอกชื่อเพื่อน');
       ytMembers.push({ id: Date.now(), name, fee, unpaidMonths: 1 });
-      saveData();
+      saveData(true);
       closeModal('ytModal');
     }
 
@@ -665,22 +774,22 @@
       if (ytMembers.length === 0) return alert('ยังไม่มีสมาชิกในตี้ กด "+ เพิ่มคน" ก่อนครับ');
       if (confirm('ต้องการบวกยอดค้างเพิ่ม 1 เดือนให้สมาชิกทุกคนในตี้ใช่ไหม?')) {
         ytMembers.forEach(m => m.unpaidMonths += 1);
-        saveData();
+        saveData(true);
       }
     }
 
     function removeYtMember(id) {
       if (confirm('ลบรายชื่อนี้ออกจากตี้ YouTube?')) {
         ytMembers = ytMembers.filter(m => m.id !== id);
-        saveData();
+        saveData(true);
       }
     }
 
     function clearHistory() {
       if (repayHistory.length === 0) return;
-      if (confirm('ต้องการลบประวัติการคืนเงินทั้งหมดใช่ไหม? (สลิปที่แนบตอนคืนจะถูกลบด้วย)')) {
+      if (confirm('ต้องการลบประวัติการคืนเงินทั้งหมดใช่ไหม?')) {
         repayHistory = [];
-        saveData();
+        saveData(true);
       }
     }
 
@@ -815,41 +924,8 @@
       }
     }
 
-    function exportData() {
-      const dataStr = JSON.stringify({ loans, ytMembers, repayHistory });
-      navigator.clipboard.writeText(dataStr).then(() => {
-        alert('✅ คัดลอกข้อมูลสำรองลง Clipboard แล้ว!');
-      }).catch(() => {
-        prompt('คัดลอกข้อความด้านล่างนี้เก็บไว้:', dataStr);
-      });
-    }
-
-    function openImportModal() {
-      document.getElementById('importText').value = '';
-      document.getElementById('importModal').classList.add('active');
-    }
-
-    function confirmImport() {
-      const text = document.getElementById('importText').value.trim();
-      try {
-        const data = JSON.parse(text);
-        if (!Array.isArray(data.loans) || !Array.isArray(data.ytMembers)) {
-          throw new Error('รูปแบบไม่ถูกต้อง');
-        }
-        if (confirm('ข้อมูลปัจจุบันจะถูกแทนที่ด้วยข้อมูลสำรอง ยืนยันใช่ไหม?')) {
-          loans = data.loans;
-          ytMembers = data.ytMembers;
-          repayHistory = Array.isArray(data.repayHistory) ? data.repayHistory : [];
-          saveData();
-          closeModal('importModal');
-          alert('✅ กู้คืนข้อมูลเรียบร้อยแล้ว!');
-        }
-      } catch (e) {
-        alert('❌ ข้อมูลไม่ถูกต้อง กรุณาตรวจสอบข้อความ JSON ที่วางอีกครั้ง');
-      }
-    }
-
     renderAll();
+    pullFromDrive(false);
   </script>
 </body>
 </html>
