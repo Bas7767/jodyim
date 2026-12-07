@@ -1,5 +1,5 @@
 // Service Worker สำหรับ จดยืม PWA
-const CACHE_NAME = 'jod-yuem-v2';
+const CACHE_NAME = 'kraiyuemwa-v2';
 const ASSETS_TO_CACHE = [
   'index.html',
   'manifest.json',
