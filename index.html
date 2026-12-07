@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#059669">
+  <title>จดยืม - บันทึกยอดเงิน</title>
+  <link rel="manifest" href="manifest.json">
+
+  <style>
+    :root {
+      --emerald: #059669;
+      --emerald-700: #047857;
+      --emerald-100: #d1fae5;
+      --rose: #f43f5e;
+      --bg: #f1f5f9;
+      --text: #1e293b;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 96px;
+    }
+    .hidden { display: none !important; }
+    .container { max-width: 480px; margin: 0 auto; }
+
+    /* Header & Dashboard */
+    .app-header {
+      background: var(--emerald);
+      color: #fff;
+      padding: 24px 20px 32px;
+      border-bottom-left-radius: 24px;
+      border-bottom-right-radius: 24px;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,.1);
+    }
+    .app-header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .app-title { font-size: 20px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+
+    .btn { border: none; cursor: pointer; border-radius: 9999px; padding: 6px 12px; font-weight: 700; font-size: 12px; color: #fff; }
+    .btn:active { transform: scale(.96); }
+    .btn-emerald { background: var(--emerald-700); }
+    .btn-emerald-soft { background: rgba(4,120,87,.5); }
+
+    .dashboard-card { background: rgba(4,120,87,.6); padding: 16px; border-radius: 16px; }
+    .dashboard-label { color: var(--emerald-100); font-size: 14px; font-weight: 500; }
+    .dashboard-value { font-size: 32px; font-weight: 900; margin-top: 4px; color: #fff; word-break: break-word; }
+
+    /* Tabs */
+    .tabs-container { display: flex; gap: 8px; margin-top: 16px; padding: 0 16px; }
+    .tab-btn { flex: 1; padding: 12px 0; border-radius: 12px; font-size: 14px; font-weight: 700; border: none; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,.05); transition: 0.15s; }
+    .tab-loans-active { background: var(--emerald); color: #fff; }
+    .tab-yt-active { background: var(--rose); color: #fff; }
+    .tab-inactive { background: #fff; color: #475569; }
+
+    /* Lists & Cards */
+    .content-area { padding: 0 16px; }
+    .list { margin-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .item-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 1px 3px rgba(0,0,0,.05);
+    }
+    .item-info { display: flex; flex-direction: column; gap: 2px; max-width: 62%; }
+    .item-name { font-size: 16px; font-weight: 800; color: var(--text); word-break: break-word; }
+    .item-sub { font-size: 12px; color: #94a3b8; }
+    .item-note { font-size: 12px; color: var(--emerald-700); background: #ecfdf5; padding: 2px 8px; border-radius: 6px; display: inline-block; margin-top: 4px; word-break: break-word; width: fit-content; }
+    .item-right { display: flex; align-items: center; gap: 10px; }
+    .item-amount-loan { font-size: 18px; font-weight: 900; color: var(--emerald); }
+
+    .btn-action-loan { background: #ecfdf5; color: var(--emerald-700); border: 1px solid #a7f3d0; font-size: 12px; font-weight: 800; padding: 8px 12px; border-radius: 12px; cursor: pointer; }
+    .btn-action-loan:active { transform: scale(.95); }
+
+    .btn-action-yt { background: var(--rose); color: #fff; border: none; font-size: 12px; font-weight: 800; padding: 8px 12px; border-radius: 12px; cursor: pointer; box-shadow: 0 1px 2px rgba(244,63,94,.2); }
+    .btn-action-yt:active { transform: scale(.95); }
+
+    .yt-header-card {
+      background: #fff; border-radius: 16px; padding: 16px; display: flex;
+      justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,.05); margin-top: 16px;
+    }
+
+    /* FAB */
+    .fab {
+      position: fixed; bottom: 24px; right: 24px; width: 56px; height: 56px; border-radius: 9999px;
+      background: var(--emerald); color: #fff; font-size: 32px; font-weight: 800; border: none;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 10px 15px -3px rgba(5,150,105,.4); cursor: pointer; z-index: 40;
+    }
+    .fab:active { transform: scale(.92); }
+
+    /* Modals */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,.5); display: none;
+      align-items: center; justify-content: center; padding: 16px; z-index: 60;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal-content {
+      background: #fff; width: 100%; max-width: 400px; border-radius: 24px; padding: 24px;
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,.1); animation: modalSlideUp .2s ease-out;
+    }
+    @keyframes modalSlideUp { from { transform: translateY(16px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .modal-title { font-size: 18px; font-weight: 900; margin-bottom: 16px; }
+
+    .form-group { margin-bottom: 14px; }
+    .form-label { font-size: 12px; color: var(--muted); font-weight: 700; display: block; margin-bottom: 4px; }
+    .form-input, .form-textarea {
+      width: 100%; background: #f1f5f9; border: 2px solid transparent; border-radius: 12px;
+      padding: 10px 14px; font-size: 15px; outline: none; font-family: inherit;
+    }
+    .form-input:focus, .form-textarea:focus { border-color: var(--emerald); background: #fff; }
+    .form-textarea { height: 110px; resize: none; font-family: monospace; font-size: 12px; }
+
+    .chip-container { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip-btn { font-size: 12px; background: #ecfdf5; color: var(--emerald-700); border: 1px solid #a7f3d0; padding: 4px 10px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+
+    .modal-btns { display: flex; gap: 8px; margin-top: 20px; }
+    .btn-modal { flex: 1; padding: 12px 0; border-radius: 12px; font-size: 15px; font-weight: 800; border: none; cursor: pointer; }
+    .btn-modal-cancel { background: #f1f5f9; color: #475569; }
+    .btn-modal-save-loan { background: var(--emerald); color: #fff; }
+    .btn-modal-save-yt { background: var(--rose); color: #fff; }
+
+    .empty-text { text-align: center; color: #94a3b8; font-size: 14px; padding: 32px 0; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Header & Dashboard Card -->
+    <div class="app-header">
+      <div class="app-header-top">
+        <h1 class="app-title">📒 จดยืม</h1>
+        <div style="display:flex; gap:6px;">
+          <button onclick="openImportModal()" class="btn btn-emerald-soft">⬇ นำเข้า</button>
+          <button onclick="exportData()" class="btn btn-emerald">สำรองข้อมูล</button>
+        </div>
+      </div>
+      <div class="dashboard-card">
+        <p class="dashboard-label">ยอดรอรับคืนทั้งหมด</p>
+        <p id="totalPending" class="dashboard-value">0 ฿</p>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs-container">
+      <button onclick="switchTab('loans')" id="tab-loans" class="tab-btn tab-loans-active">
+        💸 ยืมเงินทั่วไป
+      </button>
+      <button onclick="switchTab('yt')" id="tab-yt" class="tab-btn tab-inactive">
+        📺 YouTube Premium
+      </button>
+    </div>
+
+    <div class="content-area">
+      <!-- Section 1: ยืมเงินทั่วไป -->
+      <div id="section-loans" class="list"></div>
+
+      <!-- Section 2: YouTube Premium -->
+      <div id="section-yt" class="hidden">
+        <div class="yt-header-card">
+          <div>
+            <p style="font-size:12px; color:#94a3b8;">จัดการกลุ่มหาร</p>
+            <p style="font-size:16px; font-weight:800; color:#334155;">YouTube Family</p>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button onclick="addNewBillCycle()" class="btn-action-yt">+ ตัดรอบเดือนใหม่</button>
+            <button onclick="openYtMemberModal()" class="btn-modal-cancel" style="font-size:12px; font-weight:800; padding:8px 12px; border-radius:12px; border:none; cursor:pointer;">+ เพิ่มคนหาร</button>
+          </div>
+        </div>
+        <div id="ytList" class="list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Add Button -->
+  <button onclick="openLoanModal()" class="fab">+</button>
+
+  <!-- Modal 1: เพิ่มยอดยืม -->
+  <div id="loanModal" class="modal-overlay">
+    <div class="modal-content">
+      <h2 class="modal-title">บันทึกยอดยืมใหม่</h2>
+      <div class="form-group">
+        <label class="form-label">ชื่อคนยืม</label>
+        <input type="text" id="borrowerName" placeholder="เช่น ต้อม, บีม" class="form-input">
+        <div id="recentNames" class="chip-container"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">จำนวนเงิน (บาท)</label>
+        <input type="number" id="borrowAmount" placeholder="0" class="form-input" style="font-size:20px; font-weight:800;">
+      </div>
+      <div class="form-group">
+        <label class="form-label">วันที่ยืม (แก้ย้อนหลังได้)</label>
+        <input type="datetime-local" id="borrowDate" class="form-input" style="font-size:14px;">
+      </div>
+      <div class="form-group">
+        <label class="form-label">หมายเหตุ (ไม่บังคับ)</label>
+        <input type="text" id="borrowNote" placeholder="เช่น ค่าข้าว, ค่าตั๋วหนัง" class="form-input" style="font-size:14px;">
+      </div>
+      <div class="modal-btns">
+        <button onclick="closeModal('loanModal')" class="btn-modal btn-modal-cancel">ยกเลิก</button>
+        <button onclick="saveLoan()" class="btn-modal btn-modal-save-loan">บันทึก</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: เพิ่มสมาชิก YouTube -->
+  <div id="ytModal" class="modal-overlay">
+    <div class="modal-content">
+      <h2 class="modal-title">เพิ่มสมาชิกตี้ YouTube</h2>
+      <div class="form-group">
+        <label class="form-label">ชื่อเพื่อน</label>
+        <input type="text" id="ytMemberName" placeholder="เช่น เจมส์" class="form-input">
+      </div>
+      <div class="form-group">
+        <label class="form-label">ยอดหารต่อเดือน (บาท)</label>
+        <input type="number" id="ytMemberFee" value="65" class="form-input">
+      </div>
+      <div class="modal-btns">
+        <button onclick="closeModal('ytModal')" class="btn-modal btn-modal-cancel">ยกเลิก</button>
+        <button onclick="saveYtMember()" class="btn-modal btn-modal-save-yt">เพิ่มเข้าตี้</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: นำเข้าข้อมูล (Import JSON) -->
+  <div id="importModal" class="modal-overlay">
+    <div class="modal-content">
+      <h2 class="modal-title">กู้คืนข้อมูลสำรอง</h2>
+      <div class="form-group">
+        <label class="form-label">วางข้อความ JSON ที่สำรองไว้ลงในช่องนี้</label>
+        <textarea id="importText" placeholder='{"loans":[...],"ytMembers":[...]}' class="form-textarea"></textarea>
+      </div>
+      <div class="modal-btns">
+        <button onclick="closeModal('importModal')" class="btn-modal btn-modal-cancel">ยกเลิก</button>
+        <button onclick="confirmImport()" class="btn-modal btn-modal-save-loan">ยืนยันกู้คืน</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js');
+    }
+
+    let loans = JSON.parse(localStorage.getItem('jodyim_loans')) || [];
+    let ytMembers = JSON.parse(localStorage.getItem('jodyim_yt')) || [];
+
+    function saveData() {
+      localStorage.setItem('jodyim_loans', JSON.stringify(loans));
+      localStorage.setItem('jodyim_yt', JSON.stringify(ytMembers));
+      renderAll();
+    }
+
+    function switchTab(tab) {
+      document.getElementById('section-loans').classList.toggle('hidden', tab !== 'loans');
+      document.getElementById('section-yt').classList.toggle('hidden', tab !== 'yt');
+
+      document.getElementById('tab-loans').className = tab === 'loans'
+        ? 'tab-btn tab-loans-active'
+        : 'tab-btn tab-inactive';
+
+      document.getElementById('tab-yt').className = tab === 'yt'
+        ? 'tab-btn tab-yt-active'
+        : 'tab-btn tab-inactive';
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('active');
+    }
+
+    function openLoanModal() {
+      const now = new Date();
+      now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+      document.getElementById('borrowDate').value = now.toISOString().slice(0, 16);
+      document.getElementById('borrowerName').value = '';
+      document.getElementById('borrowAmount').value = '';
+      document.getElementById('borrowNote').value = '';
+
+      const uniqueNames = [...new Set(loans.map(l => l.name))];
+      document.getElementById('recentNames').innerHTML = uniqueNames.map(name =>
+        `<button type="button" onclick="document.getElementById('borrowerName').value='${name}'" class="chip-btn">${name}</button>`
+      ).join('');
+
+      document.getElementById('loanModal').classList.add('active');
+    }
+
+    function saveLoan() {
+      const name = document.getElementById('borrowerName').value.trim();
+      const amount = parseFloat(document.getElementById('borrowAmount').value);
+      const date = document.getElementById('borrowDate').value;
+      const note = document.getElementById('borrowNote').value.trim();
+
+      if (!name || isNaN(amount) || amount <= 0) {
+        return alert('กรุณากรอกชื่อและจำนวนเงินให้ถูกต้อง');
+      }
+
+      loans.unshift({ id: Date.now(), name, amount, date, note });
+      saveData();
+      closeModal('loanModal');
+    }
+
+    function repayLoan(id) {
+      const item = loans.find(l => l.id === id);
+      if (!item) return;
+      const paid = prompt(`"${item.name}" ค้างอยู่ ${item.amount} บาท\nใส่ยอดที่คืน (ถ้าคืนครบกด ตกลง ได้เลย):`, item.amount);
+      if (paid === null) return;
+
+      const paidNum = parseFloat(paid);
+      if (isNaN(paidNum) || paidNum <= 0) return;
+
+      if (paidNum >= item.amount) {
+        loans = loans.filter(l => l.id !== id);
+      } else {
+        item.amount -= paidNum;
+      }
+      saveData();
+    }
+
+    function openYtMemberModal() {
+      document.getElementById('ytMemberName').value = '';
+      document.getElementById('ytMemberFee').value = '65';
+      document.getElementById('ytModal').classList.add('active');
+    }
+
+    function saveYtMember() {
+      const name = document.getElementById('ytMemberName').value.trim();
+      const fee = parseFloat(document.getElementById('ytMemberFee').value) || 65;
+      if (!name) return alert('กรุณากรอกชื่อเพื่อน');
+      ytMembers.push({ id: Date.now(), name, fee, unpaidMonths: 1 });
+      saveData();
+      closeModal('ytModal');
+    }
+
+    function addNewBillCycle() {
+      if (ytMembers.length === 0) return alert('ยังไม่มีสมาชิกในตี้ กด "+ เพิ่มคนหาร" ก่อนครับ');
+      if (confirm('ต้องการบวกยอดค้างเพิ่ม 1 เดือนให้สมาชิกทุกคนในตี้ใช่ไหม?')) {
+        ytMembers.forEach(m => m.unpaidMonths += 1);
+        saveData();
+      }
+    }
+
+    function payYt(id) {
+      const member = ytMembers.find(m => m.id === id);
+      if (member && member.unpaidMonths > 0) {
+        member.unpaidMonths -= 1;
+        saveData();
+      }
+    }
+
+    function removeYtMember(id) {
+      if (confirm('ลบรายชื่อนี้ออกจากตี้ YouTube?')) {
+        ytMembers = ytMembers.filter(m => m.id !== id);
+        saveData();
+      }
+    }
+
+    function renderAll() {
+      const totalLoans = loans.reduce((sum, l) => sum + l.amount, 0);
+      const totalYt = ytMembers.reduce((sum, m) => sum + (m.fee * m.unpaidMonths), 0);
+      document.getElementById('totalPending').innerText = (totalLoans + totalYt).toLocaleString() + ' ฿';
+
+      const loanListEl = document.getElementById('loanList');
+      if (loans.length === 0) {
+        loanListEl.innerHTML = `<p class="empty-text">ยังไม่มีรายการค้างยืม 🎉</p>`;
+      } else {
+        loanListEl.innerHTML = loans.map(l => {
+          const d = new Date(l.date);
+          const dateStr = d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+          const noteHtml = l.note ? `<span class="item-note">📝 ${l.note}</span>` : '';
+          return `
+            <div class="item-card">
+              <div class="item-info">
+                <p class="item-name">${l.name}</p>
+                <p class="item-sub">ยืมเมื่อ ${dateStr} น.</p>
+                ${noteHtml}
+              </div>
+              <div class="item-right">
+                <span class="item-amount-loan">${l.amount.toLocaleString()} ฿</span>
+                <button onclick="repayLoan(${l.id})" class="btn-action-loan">คืนเงิน</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const ytListEl = document.getElementById('ytList');
+      if (ytMembers.length === 0) {
+        ytListEl.innerHTML = `<p class="empty-text">กด "+ เพิ่มคนหาร" เพื่อสร้างตี้ YouTube</p>`;
+      } else {
+        ytListEl.innerHTML = ytMembers.map(m => {
+          const owed = m.fee * m.unpaidMonths;
+          const isPaid = m.unpaidMonths === 0;
+          return `
+            <div class="item-card">
+              <div class="item-info">
+                <div style="display:flex; align-items:center; gap:6px;">
+                  <p class="item-name">${m.name}</p>
+                  <button onclick="removeYtMember(${m.id})" style="background:none; border:none; color:#cbd5e1; cursor:pointer; font-size:14px;">✕</button>
+                </div>
+                <p style="font-size:12px; font-weight:700; color:${isPaid ? '#059669' : '#f43f5e'};">
+                  ${isPaid ? '✓ จ่ายครบแล้ว' : `ค้าง ${m.unpaidMonths} เดือน (${owed.toLocaleString()} ฿)`}
+                </p>
+              </div>
+              ${!isPaid
+                ? `<button onclick="payYt(${m.id})" class="btn-action-yt">จ่ายแล้ว 1 เดือน</button>`
+                : `<span style="font-size:12px; background:#ecfdf5; color:#059669; padding:6px 12px; border-radius:12px; font-weight:800;">เรียบร้อย</span>`
+              }
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function exportData() {
+      const dataStr = JSON.stringify({ loans, ytMembers });
+      navigator.clipboard.writeText(dataStr).then(() => {
+        alert('✅ คัดลอกข้อมูลสำรองลง Clipboard แล้ว! นำไปวางเก็บในโน้ตหรือแชทส่วนตัวได้เลย');
+      }).catch(() => {
+        prompt('คัดลอกข้อความด้านล่างนี้เก็บไว้:', dataStr);
+      });
+    }
+
+    function openImportModal() {
+      document.getElementById('importText').value = '';
+      document.getElementById('importModal').classList.add('active');
+    }
+
+    function confirmImport() {
+      const text = document.getElementById('importText').value.trim();
+      try {
+        const data = JSON.parse(text);
+        if (!Array.isArray(data.loans) || !Array.isArray(data.ytMembers)) {
+          throw new Error('รูปแบบไม่ถูกต้อง');
+        }
+        if (confirm('ข้อมูลปัจจุบันจะถูกแทนที่ด้วยข้อมูลสำรอง ยืนยันใช่ไหม?')) {
+          loans = data.loans;
+          ytMembers = data.ytMembers;
+          saveData();
+          closeModal('importModal');
+          alert('✅ กู้คืนข้อมูลเรียบร้อยแล้ว!');
+        }
+      } catch (e) {
+        alert('❌ ข้อมูลไม่ถูกต้อง กรุณาตรวจสอบข้อความ JSON ที่วางอีกครั้ง');
+      }
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
