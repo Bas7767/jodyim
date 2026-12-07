@@ -22,6 +22,8 @@
       --rose-bg: rgba(244, 63, 94, 0.15);
       --blue: #3b82f6;
       --blue-bg: rgba(59, 130, 246, 0.15);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.15);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
@@ -81,14 +83,15 @@
     .split-num { font-size: 16px; font-weight: 800; margin-top: 2px; }
 
     /* Tabs */
-    .tabs-container { display: flex; gap: 8px; margin-top: 16px; padding: 0 16px; }
+    .tabs-container { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 16px; padding: 0 16px; }
     .tab-btn {
-      flex: 1; padding: 11px 0; border-radius: 12px; font-size: 13px; font-weight: 700;
-      border: 1px solid var(--border-color); cursor: pointer; transition: 0.15s;
+      padding: 10px 4px; border-radius: 12px; font-size: 12px; font-weight: 700;
+      border: 1px solid var(--border-color); cursor: pointer; transition: 0.15s; text-align: center;
     }
     .tab-summary-active { background: var(--blue); color: #fff; border-color: var(--blue); }
     .tab-loans-active { background: var(--emerald-dark); color: #fff; border-color: var(--emerald-dark); }
     .tab-yt-active { background: var(--rose); color: #fff; border-color: var(--rose); }
+    .tab-history-active { background: var(--amber); color: #0b1120; border-color: var(--amber); }
     .tab-inactive { background: var(--bg-card); color: var(--text-muted); }
 
     /* Lists & Cards */
@@ -185,7 +188,7 @@
       position: relative; margin-top: 8px; border-radius: 12px; overflow: hidden;
       border: 1px solid var(--border-color); background: #000; text-align: center;
     }
-    .preview-img { max-height: 160px; max-width: 100%; object-fit: contain; display: block; margin: 0 auto; }
+    .preview-img { max-height: 150px; max-width: 100%; object-fit: contain; display: block; margin: 0 auto; }
     .btn-remove-img {
       position: absolute; top: 6px; right: 6px; background: rgba(244, 63, 94, 0.9);
       color: #fff; border: none; border-radius: 8px; padding: 4px 8px; font-size: 11px; font-weight: 800; cursor: pointer;
@@ -239,15 +242,10 @@
 
     <!-- Navigation Tabs -->
     <div class="tabs-container">
-      <button onclick="switchTab('summary')" id="tab-summary" class="tab-btn tab-summary-active">
-        📊 สรุปรายคน
-      </button>
-      <button onclick="switchTab('loans')" id="tab-loans" class="tab-btn tab-inactive">
-        💸 รายการยืม
-      </button>
-      <button onclick="switchTab('yt')" id="tab-yt" class="tab-btn tab-inactive">
-        📺 YouTube
-      </button>
+      <button onclick="switchTab('summary')" id="tab-summary" class="tab-btn tab-summary-active">📊 สรุปคน</button>
+      <button onclick="switchTab('loans')" id="tab-loans" class="tab-btn tab-inactive">💸 รายการยืม</button>
+      <button onclick="switchTab('yt')" id="tab-yt" class="tab-btn tab-inactive">📺 YouTube</button>
+      <button onclick="switchTab('history')" id="tab-history" class="tab-btn tab-inactive">📜 ประวัติคืน</button>
     </div>
 
     <div class="content-area">
@@ -270,6 +268,15 @@
           </div>
         </div>
         <div id="ytList" class="list"></div>
+      </div>
+
+      <!-- Tab 4: ประวัติการคืนเงิน -->
+      <div id="section-history" class="hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px;">
+          <p style="font-size:13px; font-weight:700; color:var(--text-muted);">รายการรับคืนเงินย้อนหลัง</p>
+          <button onclick="clearHistory()" class="btn-top" style="font-size:11px; color:var(--rose);">ล้างประวัติ</button>
+        </div>
+        <div id="historyList" class="list"></div>
       </div>
     </div>
   </div>
@@ -299,14 +306,14 @@
         <input type="text" id="borrowNote" placeholder="เช่น ค่าข้าว, ค่าตั๋วหนัง" class="form-input" style="font-size:14px;">
       </div>
       <div class="form-group">
-        <label class="form-label">แนบหลักฐาน สลิป / แชท (ไม่บังคับ)</label>
-        <input type="file" id="borrowImageInput" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
-        <label for="borrowImageInput" id="uploadLabel" class="upload-box">
+        <label class="form-label">แนบหลักฐานตอนยืม (ไม่บังคับ)</label>
+        <input type="file" id="borrowImageInput" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'borrow')">
+        <label for="borrowImageInput" id="borrowUploadLabel" class="upload-box">
           📷 แตะเพื่อเลือกรูปหลักฐาน
         </label>
-        <div id="imagePreviewBox" class="preview-wrapper hidden">
-          <img id="imagePreview" class="preview-img" src="" alt="Preview">
-          <button type="button" onclick="clearSelectedImage()" class="btn-remove-img">✕ ลบรูป</button>
+        <div id="borrowPreviewBox" class="preview-wrapper hidden">
+          <img id="borrowImagePreview" class="preview-img" src="" alt="Preview">
+          <button type="button" onclick="clearImage('borrow')" class="btn-remove-img">✕ ลบรูป</button>
         </div>
       </div>
       <div class="modal-btns">
@@ -316,7 +323,37 @@
     </div>
   </div>
 
-  <!-- Modal 2: เพิ่มสมาชิก YouTube -->
+  <!-- Modal 2: บันทึกการคืนเงิน (พร้อมแนบสลิปคืนไม่บังคับ) -->
+  <div id="repayModal" class="modal-overlay">
+    <div class="modal-content">
+      <h2 id="repayModalTitle" class="modal-title">บันทึกการรับเงินคืน</h2>
+      <p id="repayModalSub" style="font-size:13px; color:var(--text-muted); margin-bottom:14px;"></p>
+
+      <div id="repayAmountGroup" class="form-group">
+        <label class="form-label">จำนวนเงินที่คืน (บาท)</label>
+        <input type="number" id="repayAmountInput" class="form-input" style="font-size:22px; font-weight:800; color:var(--amber);">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">แนบหลักฐานการโอนคืน (ไม่บังคับ)</label>
+        <input type="file" id="repayImageInput" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'repay')">
+        <label for="repayImageInput" id="repayUploadLabel" class="upload-box">
+          📷 แตะเพื่อแนบสลิปคืนเงิน
+        </label>
+        <div id="repayPreviewBox" class="preview-wrapper hidden">
+          <img id="repayImagePreview" class="preview-img" src="" alt="Preview">
+          <button type="button" onclick="clearImage('repay')" class="btn-remove-img">✕ ลบรูป</button>
+        </div>
+      </div>
+
+      <div class="modal-btns">
+        <button onclick="closeModal('repayModal')" class="btn-modal btn-modal-cancel">ยกเลิก</button>
+        <button onclick="confirmRepay()" class="btn-modal btn-modal-save-loan">ยืนยันรับเงิน</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: เพิ่มสมาชิก YouTube -->
   <div id="ytModal" class="modal-overlay">
     <div class="modal-content">
       <h2 class="modal-title">เพิ่มสมาชิกตี้ YouTube</h2>
@@ -335,7 +372,7 @@
     </div>
   </div>
 
-  <!-- Modal 3: นำเข้าข้อมูล -->
+  <!-- Modal 4: นำเข้าข้อมูล -->
   <div id="importModal" class="modal-overlay">
     <div class="modal-content">
       <h2 class="modal-title">กู้คืนข้อมูลสำรอง</h2>
@@ -350,11 +387,11 @@
     </div>
   </div>
 
-  <!-- Modal 4: ดูรูปหลักฐาน (Slip Viewer) -->
+  <!-- Modal 5: ดูรูปหลักฐาน (Slip Viewer) -->
   <div id="slipModal" class="modal-overlay" onclick="closeModal('slipModal')">
     <div class="modal-content" style="text-align:center; padding:16px;" onclick="event.stopPropagation()">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h3 id="slipModalTitle" style="font-size:15px; font-weight:800; color:#fff;">หลักฐานการยืม</h3>
+        <h3 id="slipModalTitle" style="font-size:15px; font-weight:800; color:#fff;">หลักฐาน</h3>
         <button onclick="closeModal('slipModal')" style="background:var(--bg-elevated); border:none; color:#fff; width:30px; height:30px; border-radius:9999px; cursor:pointer; font-weight:bold;">✕</button>
       </div>
       <img id="slipModalImg" src="" alt="หลักฐาน" style="max-width:100%; max-height:70vh; border-radius:12px; object-fit:contain;">
@@ -366,11 +403,11 @@
       navigator.serviceWorker.register('sw.js');
     }
 
-    let rawLoans = [];
-    let rawYt = [];
+    let rawLoans = [], rawYt = [], rawHistory = [];
     try {
       rawLoans = JSON.parse(localStorage.getItem('jodyim_loans')) || [];
       rawYt = JSON.parse(localStorage.getItem('jodyim_yt')) || [];
+      rawHistory = JSON.parse(localStorage.getItem('jodyim_history')) || [];
     } catch (e) {}
 
     let loans = Array.isArray(rawLoans) ? rawLoans.map((l, idx) => ({
@@ -389,15 +426,20 @@
       unpaidMonths: Number(m.unpaidMonths) || 0
     })) : [];
 
-    let currentUploadedImage = '';
+    let repayHistory = Array.isArray(rawHistory) ? rawHistory : [];
+
+    let borrowImageTemp = '';
+    let repayImageTemp = '';
+    let activeRepayTarget = null; // { type: 'loan' | 'yt', id: number }
 
     function saveData() {
       try {
         localStorage.setItem('jodyim_loans', JSON.stringify(loans));
         localStorage.setItem('jodyim_yt', JSON.stringify(ytMembers));
+        localStorage.setItem('jodyim_history', JSON.stringify(repayHistory));
         renderAll();
       } catch (e) {
-        alert('⚠️ พื้นที่จัดเก็บในเบราว์เซอร์เต็ม (อาจเกิดจากรูปภาพเยอะเกินไป) กรุณาลบรายการเก่าหรือสำรองข้อมูล');
+        alert('⚠️ พื้นที่จัดเก็บในเบราว์เซอร์เต็ม กรุณาล้างประวัติเก่าหรือสำรองข้อมูล');
       }
     }
 
@@ -405,18 +447,20 @@
       document.getElementById('section-summary').classList.toggle('hidden', tab !== 'summary');
       document.getElementById('section-loans').classList.toggle('hidden', tab !== 'loans');
       document.getElementById('section-yt').classList.toggle('hidden', tab !== 'yt');
+      document.getElementById('section-history').classList.toggle('hidden', tab !== 'history');
 
       document.getElementById('tab-summary').className = tab === 'summary' ? 'tab-btn tab-summary-active' : 'tab-btn tab-inactive';
       document.getElementById('tab-loans').className = tab === 'loans' ? 'tab-btn tab-loans-active' : 'tab-btn tab-inactive';
       document.getElementById('tab-yt').className = tab === 'yt' ? 'tab-btn tab-yt-active' : 'tab-btn tab-inactive';
+      document.getElementById('tab-history').className = tab === 'history' ? 'tab-btn tab-history-active' : 'tab-btn tab-inactive';
     }
 
     function closeModal(id) {
       document.getElementById(id).classList.remove('active');
     }
 
-    // ย่อขนาดรูปภาพอัตโนมัติก่อนเก็บ (Max width 720px, JPEG 0.7)
-    function handleImageUpload(event) {
+    // ย่อขนาดรูปภาพอัตโนมัติ (ใช้ร่วมกันทั้งตอนยืมและตอนคืน)
+    function handleImageUpload(event, mode) {
       const file = event.target.files[0];
       if (!file) return;
 
@@ -439,32 +483,52 @@
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, width, height);
 
-          currentUploadedImage = canvas.toDataURL('image/jpeg', 0.7);
-          document.getElementById('imagePreview').src = currentUploadedImage;
-          document.getElementById('imagePreviewBox').classList.remove('hidden');
-          document.getElementById('uploadLabel').classList.add('hidden');
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.7);
+          if (mode === 'borrow') {
+            borrowImageTemp = compressedDataUrl;
+            document.getElementById('borrowImagePreview').src = compressedDataUrl;
+            document.getElementById('borrowPreviewBox').classList.remove('hidden');
+            document.getElementById('borrowUploadLabel').classList.add('hidden');
+          } else {
+            repayImageTemp = compressedDataUrl;
+            document.getElementById('repayImagePreview').src = compressedDataUrl;
+            document.getElementById('repayPreviewBox').classList.remove('hidden');
+            document.getElementById('repayUploadLabel').classList.add('hidden');
+          }
         };
         img.src = e.target.result;
       };
       reader.readAsDataURL(file);
     }
 
-    function clearSelectedImage() {
-      currentUploadedImage = '';
-      document.getElementById('borrowImageInput').value = '';
-      document.getElementById('imagePreview').src = '';
-      document.getElementById('imagePreviewBox').classList.add('hidden');
-      document.getElementById('uploadLabel').classList.remove('hidden');
+    function clearImage(mode) {
+      if (mode === 'borrow') {
+        borrowImageTemp = '';
+        document.getElementById('borrowImageInput').value = '';
+        document.getElementById('borrowImagePreview').src = '';
+        document.getElementById('borrowPreviewBox').classList.add('hidden');
+        document.getElementById('borrowUploadLabel').classList.remove('hidden');
+      } else {
+        repayImageTemp = '';
+        document.getElementById('repayImageInput').value = '';
+        document.getElementById('repayImagePreview').src = '';
+        document.getElementById('repayPreviewBox').classList.add('hidden');
+        document.getElementById('repayUploadLabel').classList.remove('hidden');
+      }
     }
 
-    function openSlipModal(id) {
-      const item = loans.find(l => l.id === id);
+    function openSlipModal(source, id) {
+      let item = null;
+      if (source === 'loan') item = loans.find(l => l.id === id);
+      if (source === 'history') item = repayHistory.find(h => h.id === id);
       if (!item || !item.image) return;
+
       document.getElementById('slipModalTitle').innerText = `หลักฐาน: ${item.name} (${item.amount.toLocaleString()} ฿)`;
       document.getElementById('slipModalImg').src = item.image;
       document.getElementById('slipModal').classList.add('active');
     }
 
+    // --- ส่วนเพิ่มยอดยืม ---
     function openLoanModal() {
       const now = new Date();
       now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
@@ -472,7 +536,7 @@
       document.getElementById('borrowerName').value = '';
       document.getElementById('borrowAmount').value = '';
       document.getElementById('borrowNote').value = '';
-      clearSelectedImage();
+      clearImage('borrow');
 
       const uniqueNames = [...new Set([...loans.map(l => l.name), ...ytMembers.map(m => m.name)])];
       document.getElementById('recentNames').innerHTML = uniqueNames.map(name =>
@@ -498,29 +562,90 @@
         amount,
         date,
         note,
-        image: currentUploadedImage
+        image: borrowImageTemp
       });
       saveData();
       closeModal('loanModal');
     }
 
-    function repayLoan(id) {
+    // --- ส่วนรับเงินคืน (พร้อมแนบสลิปคืน) ---
+    function openRepayLoanModal(id) {
       const item = loans.find(l => l.id === id);
       if (!item) return;
-      const paid = prompt(`"${item.name}" ค้างอยู่ ${item.amount.toLocaleString()} บาท\nใส่ยอดที่คืน (ถ้าคืนครบกด ตกลง ได้เลย):`, item.amount);
-      if (paid === null) return;
 
-      const paidNum = parseFloat(paid);
-      if (isNaN(paidNum) || paidNum <= 0) return;
+      activeRepayTarget = { type: 'loan', id };
+      clearImage('repay');
 
-      if (paidNum >= item.amount) {
-        loans = loans.filter(l => l.id !== id);
-      } else {
-        item.amount -= paidNum;
-      }
-      saveData();
+      document.getElementById('repayModalTitle').innerText = `รับเงินคืนจาก "${item.name}"`;
+      document.getElementById('repayModalSub').innerText = `ยอดค้างปัจจุบัน: ${item.amount.toLocaleString()} บาท`;
+      document.getElementById('repayAmountGroup').classList.remove('hidden');
+      document.getElementById('repayAmountInput').value = item.amount;
+
+      document.getElementById('repayModal').classList.add('active');
     }
 
+    function openRepayYtModal(id) {
+      const member = ytMembers.find(m => m.id === id);
+      if (!member || member.unpaidMonths <= 0) return;
+
+      activeRepayTarget = { type: 'yt', id };
+      clearImage('repay');
+
+      document.getElementById('repayModalTitle').innerText = `รับค่า YouTube จาก "${member.name}"`;
+      document.getElementById('repayModalSub').innerText = `ชำระ 1 เดือน เป็นเงิน ${member.fee.toLocaleString()} บาท`;
+      document.getElementById('repayAmountGroup').classList.add('hidden');
+
+      document.getElementById('repayModal').classList.add('active');
+    }
+
+    function confirmRepay() {
+      if (!activeRepayTarget) return;
+      const nowIso = new Date().toISOString();
+
+      if (activeRepayTarget.type === 'loan') {
+        const item = loans.find(l => l.id === activeRepayTarget.id);
+        if (!item) return;
+
+        const paidNum = parseFloat(document.getElementById('repayAmountInput').value);
+        if (isNaN(paidNum) || paidNum <= 0) return alert('กรุณากรอกจำนวนเงินที่คืนให้ถูกต้อง');
+
+        const actualPaid = Math.min(paidNum, item.amount);
+        repayHistory.unshift({
+          id: Date.now(),
+          name: item.name,
+          category: 'ยืมเงินทั่วไป',
+          amount: actualPaid,
+          date: nowIso,
+          note: item.note || '',
+          image: repayImageTemp
+        });
+
+        if (paidNum >= item.amount) {
+          loans = loans.filter(l => l.id !== item.id);
+        } else {
+          item.amount -= paidNum;
+        }
+      } else if (activeRepayTarget.type === 'yt') {
+        const member = ytMembers.find(m => m.id === activeRepayTarget.id);
+        if (!member || member.unpaidMonths <= 0) return;
+
+        member.unpaidMonths -= 1;
+        repayHistory.unshift({
+          id: Date.now(),
+          name: member.name,
+          category: 'YouTube Premium',
+          amount: member.fee,
+          date: nowIso,
+          note: 'ชำระ 1 เดือน',
+          image: repayImageTemp
+        });
+      }
+
+      saveData();
+      closeModal('repayModal');
+    }
+
+    // --- ส่วน YouTube ---
     function openYtMemberModal() {
       document.getElementById('ytMemberName').value = '';
       document.getElementById('ytMemberFee').value = '65';
@@ -544,17 +669,17 @@
       }
     }
 
-    function payYt(id) {
-      const member = ytMembers.find(m => m.id === id);
-      if (member && member.unpaidMonths > 0) {
-        member.unpaidMonths -= 1;
+    function removeYtMember(id) {
+      if (confirm('ลบรายชื่อนี้ออกจากตี้ YouTube?')) {
+        ytMembers = ytMembers.filter(m => m.id !== id);
         saveData();
       }
     }
 
-    function removeYtMember(id) {
-      if (confirm('ลบรายชื่อนี้ออกจากตี้ YouTube?')) {
-        ytMembers = ytMembers.filter(m => m.id !== id);
+    function clearHistory() {
+      if (repayHistory.length === 0) return;
+      if (confirm('ต้องการลบประวัติการคืนเงินทั้งหมดใช่ไหม? (สลิปที่แนบตอนคืนจะถูกลบด้วย)')) {
+        repayHistory = [];
         saveData();
       }
     }
@@ -573,7 +698,7 @@
       document.getElementById('subTotalLoan').innerText = totalLoans.toLocaleString() + ' ฿';
       document.getElementById('subTotalYt').innerText = totalYt.toLocaleString() + ' ฿';
 
-      // 1. Render Tab: Dashboard สรุปรวมรายคน
+      // 1. Tab: สรุปรายคน
       const personMap = {};
       loans.forEach(l => {
         if (!personMap[l.name]) personMap[l.name] = { name: l.name, loan: 0, yt: 0, count: 0 };
@@ -612,14 +737,14 @@
         }).join('');
       }
 
-      // 2. Render Tab: รายการยืมแยกตามบิล
+      // 2. Tab: รายการยืม
       const loanListEl = document.getElementById('section-loans');
       if (loans.length === 0) {
         loanListEl.innerHTML = `<p class="empty-text">ยังไม่มีรายการค้างยืม 🎉</p>`;
       } else {
         loanListEl.innerHTML = loans.map(l => {
           const noteHtml = l.note ? `<span class="item-note">📝 ${l.note}</span>` : '';
-          const slipBtnHtml = l.image ? `<button onclick="openSlipModal(${l.id})" class="btn-view-slip">📎 ดูสลิป</button>` : '';
+          const slipBtnHtml = l.image ? `<button onclick="openSlipModal('loan', ${l.id})" class="btn-view-slip">📎 สลิปยืม</button>` : '';
           const tagsRow = (noteHtml || slipBtnHtml) ? `<div class="item-tags">${noteHtml}${slipBtnHtml}</div>` : '';
           return `
             <div class="item-card">
@@ -630,14 +755,14 @@
               </div>
               <div class="item-right">
                 <span class="item-amount-loan">${l.amount.toLocaleString()} ฿</span>
-                <button onclick="repayLoan(${l.id})" class="btn-action-loan">คืนเงิน</button>
+                <button onclick="openRepayLoanModal(${l.id})" class="btn-action-loan">คืนเงิน</button>
               </div>
             </div>
           `;
         }).join('');
       }
 
-      // 3. Render Tab: YouTube Premium
+      // 3. Tab: YouTube Premium
       const ytListEl = document.getElementById('ytList');
       if (ytMembers.length === 0) {
         ytListEl.innerHTML = `<p class="empty-text">กด "+ เพิ่มคน" เพื่อสร้างตี้ YouTube</p>`;
@@ -657,9 +782,33 @@
                 </p>
               </div>
               ${!isPaid
-                ? `<button onclick="payYt(${m.id})" class="btn-action-yt">จ่ายแล้ว 1 เดือน</button>`
+                ? `<button onclick="openRepayYtModal(${m.id})" class="btn-action-yt">จ่าย 1 เดือน</button>`
                 : `<span style="font-size:12px; background:var(--emerald-bg); color:var(--emerald); padding:6px 12px; border-radius:12px; font-weight:800;">เรียบร้อย</span>`
               }
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 4. Tab: ประวัติคืนเงิน (History)
+      const historyListEl = document.getElementById('historyList');
+      if (repayHistory.length === 0) {
+        historyListEl.innerHTML = `<p class="empty-text">ยังไม่มีประวัติการคืนเงิน</p>`;
+      } else {
+        historyListEl.innerHTML = repayHistory.map(h => {
+          const isYt = h.category === 'YouTube Premium';
+          const catBadge = `<span class="badge-tag" style="background:${isYt ? 'var(--rose-bg)' : 'var(--emerald-bg)'}; color:${isYt ? 'var(--rose)' : 'var(--emerald)'};">${h.category}</span>`;
+          const slipBtnHtml = h.image ? `<button onclick="openSlipModal('history', ${h.id})" class="btn-view-slip">📎 สลิปคืน</button>` : '';
+          return `
+            <div class="item-card">
+              <div class="item-info">
+                <p class="item-name">${h.name}</p>
+                <p class="item-sub">คืนเมื่อ ${formatThaiDate(h.date)}</p>
+                <div class="item-tags">${catBadge}${slipBtnHtml}</div>
+              </div>
+              <div class="item-right">
+                <span style="font-size:16px; font-weight:900; color:var(--amber);">+${h.amount.toLocaleString()} ฿</span>
+              </div>
             </div>
           `;
         }).join('');
@@ -667,7 +816,7 @@
     }
 
     function exportData() {
-      const dataStr = JSON.stringify({ loans, ytMembers });
+      const dataStr = JSON.stringify({ loans, ytMembers, repayHistory });
       navigator.clipboard.writeText(dataStr).then(() => {
         alert('✅ คัดลอกข้อมูลสำรองลง Clipboard แล้ว!');
       }).catch(() => {
@@ -690,6 +839,7 @@
         if (confirm('ข้อมูลปัจจุบันจะถูกแทนที่ด้วยข้อมูลสำรอง ยืนยันใช่ไหม?')) {
           loans = data.loans;
           ytMembers = data.ytMembers;
+          repayHistory = Array.isArray(data.repayHistory) ? data.repayHistory : [];
           saveData();
           closeModal('importModal');
           alert('✅ กู้คืนข้อมูลเรียบร้อยแล้ว!');
