@@ -1,12 +1,12 @@
 {
-  "name": "จดยืม",
-  "short_name": "จดยืม",
+  "name": "ใครยืมวะ",
+  "short_name": "ใครยืมวะ",
   "description": "บันทึกยอดเงินที่คนยืมและหารค่า YouTube Premium",
   "start_url": "index.html",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#ecfdf5",
-  "theme_color": "#059669",
+  "background_color": "#0b1120",
+  "theme_color": "#0f172a",
   "lang": "th",
   "icons": [
     {
