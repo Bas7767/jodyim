@@ -177,13 +177,19 @@
 
     .form-group { margin-bottom: 12px; }
     .form-label { font-size: 12px; color: var(--text-muted); font-weight: 700; display: block; margin-bottom: 5px; }
-    .form-input, .form-textarea {
+    .form-input, .form-select, .form-textarea {
       width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); color: #fff;
       border-radius: 12px; padding: 10px 14px; font-size: 15px; outline: none; font-family: inherit;
     }
-    .form-input:focus, .form-textarea:focus { border-color: var(--emerald); }
+    .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--emerald); }
     .form-textarea { height: 110px; resize: none; font-family: monospace; font-size: 12px; }
     input[type="datetime-local"]::-webkit-calendar-picker-indicator { filter: invert(1); }
+
+    .yt-total-preview {
+      margin-top: 8px; padding: 10px 14px; border-radius: 12px;
+      background: var(--rose-bg); border: 1px solid rgba(244, 63, 94, 0.3);
+      display: flex; justify-content: space-between; align-items: center;
+    }
 
     /* File Upload & Preview */
     .upload-box {
@@ -270,11 +276,11 @@
       <div id="section-yt" class="hidden">
         <div class="yt-header-card">
           <div>
-            <p style="font-size:11px; color:var(--text-muted);">จัดการกลุ่มหาร</p>
+            <p style="font-size:11px; color:var(--text-muted);">ตัดรอบอัตโนมัติทุกวันที่ 1 (79 ฿/เดือน)</p>
             <p style="font-size:15px; font-weight:800; color:#fff;">YouTube Family</p>
           </div>
           <div style="display:flex; gap:6px;">
-            <button onclick="addNewBillCycle()" class="btn-action-yt">+ ตัดรอบเดือน</button>
+            <button onclick="addNewBillCycle()" class="btn-action-yt">+ ตัดรอบ</button>
             <button onclick="openYtMemberModal()" class="btn-top" style="border-radius:12px; padding:8px 12px;">+ เพิ่มคน</button>
           </div>
         </div>
@@ -334,15 +340,26 @@
     </div>
   </div>
 
-  <!-- Modal 2: บันทึกการคืนเงิน -->
+  <!-- Modal 2: บันทึกการคืนเงิน (รองรับทั้งยืมทั่วไป และ YouTube แบบเลือกจำนวนเดือน) -->
   <div id="repayModal" class="modal-overlay">
     <div class="modal-content">
       <h2 id="repayModalTitle" class="modal-title">บันทึกการรับเงินคืน</h2>
       <p id="repayModalSub" style="font-size:13px; color:var(--text-muted); margin-bottom:14px;"></p>
 
+      <!-- ช่องกรอกยอดเงินสำหรับ ยืมเงินทั่วไป -->
       <div id="repayAmountGroup" class="form-group">
         <label class="form-label">จำนวนเงินที่คืน (บาท)</label>
         <input type="number" id="repayAmountInput" class="form-input" style="font-size:22px; font-weight:800; color:var(--amber);">
+      </div>
+
+      <!-- ช่องเลือกจำนวนเดือนสำหรับ YouTube Premium -->
+      <div id="repayYtMonthsGroup" class="form-group hidden">
+        <label class="form-label">เลือกจำนวนเดือนที่จ่าย</label>
+        <select id="repayYtMonthsSelect" class="form-select" style="font-size:16px; font-weight:800;" onchange="updateYtPayPreview()"></select>
+        <div class="yt-total-preview">
+          <span style="font-size:12px; color:var(--text-muted); font-weight:700;">ยอดที่ต้องโอนรวม</span>
+          <span id="ytPayTotalAmount" style="font-size:20px; font-weight:900; color:var(--rose);">0 ฿</span>
+        </div>
       </div>
 
       <div class="form-group">
@@ -374,7 +391,7 @@
       </div>
       <div class="form-group">
         <label class="form-label">ยอดหารต่อเดือน (บาท)</label>
-        <input type="number" id="ytMemberFee" value="65" class="form-input">
+        <input type="number" id="ytMemberFee" value="79" class="form-input">
       </div>
       <div class="modal-btns">
         <button onclick="closeModal('ytModal')" class="btn-modal btn-modal-cancel">ยกเลิก</button>
@@ -392,7 +409,7 @@
         <input type="url" id="driveUrlInput" placeholder="https://script.google.com/macros/s/..." class="form-input" style="font-size:13px;">
       </div>
       <p style="font-size:11px; color:var(--text-muted); margin-bottom:12px;">
-        * ระบบเชื่อมต่อลิงก์ของคุุณไว้ให้อัตโนมัติแล้ว ทุกครั้งที่บันทึกหรือคืนเงินจะอัปเดตไฟล์ <b>kraiyuemwa_backup.json</b> ลงใน Google Drive ทันที
+        * ระบบเชื่อมต่อลิงก์ของคุณไว้ให้อัตโนมัติแล้ว ทุกครั้งที่บันทึกหรือคืนเงินจะอัปเดตไฟล์ <b>kraiyuemwa_backup.json</b> ลงใน Google Drive ทันที
       </p>
       <div style="display:flex; gap:6px; margin-bottom:10px;">
         <button onclick="pushToDrive()" class="btn-top" style="flex:1; padding:10px; border-radius:10px;">⬆ ส่งข้อมูลขึ้น Drive ทันที</button>
@@ -421,7 +438,6 @@
       navigator.serviceWorker.register('sw.js');
     }
 
-    // ฝังลิงก์ Google Apps Script ของคุณไว้ถาวร
     const DEFAULT_DRIVE_URL = 'https://script.google.com/macros/s/AKfycbwL_3fRrvmyFIHza_w8fSoii7SelYn-btwMPCTH5nj087ABv4M-Dqck-K58evot9Zs4sA/exec';
     let driveUrl = localStorage.getItem('jodyim_drive_url') || DEFAULT_DRIVE_URL;
     if (!localStorage.getItem('jodyim_drive_url')) {
@@ -447,16 +463,51 @@
     let ytMembers = Array.isArray(rawYt) ? rawYt.map((m, idx) => ({
       id: m.id || (Date.now() + idx + 1000),
       name: String(m.name || 'ไม่ระบุชื่อ').trim(),
-      fee: Number(m.fee) || 65,
+      fee: (Number(m.fee) === 65 || !m.fee) ? 79 : Number(m.fee),
       unpaidMonths: Number(m.unpaidMonths) || 0
     })) : [];
 
     let repayHistory = Array.isArray(rawHistory) ? rawHistory : [];
     let lastUpdated = Number(localStorage.getItem('jodyim_updated')) || 0;
+    let lastYtCycle = localStorage.getItem('jodyim_yt_last_cycle') || '';
 
     let borrowImageTemp = '';
     let repayImageTemp = '';
     let activeRepayTarget = null;
+
+    function getCurrentMonthKey() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    // ตัดรอบบิล YouTube อัตโนมัติทุกๆ วันที่ 1 ของเดือน
+    function checkAutoYtBilling() {
+      const currentMonth = getCurrentMonthKey();
+      if (!lastYtCycle) {
+        lastYtCycle = currentMonth;
+        localStorage.setItem('jodyim_yt_last_cycle', currentMonth);
+        return false;
+      }
+
+      if (lastYtCycle !== currentMonth) {
+        const [prevY, prevM] = lastYtCycle.split('-').map(Number);
+        const [currY, currM] = currentMonth.split('-').map(Number);
+        const monthsDiff = (currY - prevY) * 12 + (currM - prevM);
+
+        if (monthsDiff > 0 && ytMembers.length > 0) {
+          ytMembers.forEach(m => {
+            m.unpaidMonths = (Number(m.unpaidMonths) || 0) + monthsDiff;
+          });
+          lastYtCycle = currentMonth;
+          localStorage.setItem('jodyim_yt_last_cycle', currentMonth);
+          return true;
+        } else if (monthsDiff > 0) {
+          lastYtCycle = currentMonth;
+          localStorage.setItem('jodyim_yt_last_cycle', currentMonth);
+        }
+      }
+      return false;
+    }
 
     function setSyncStatus(type, text) {
       const el = document.getElementById('syncStatus');
@@ -471,6 +522,7 @@
         localStorage.setItem('jodyim_yt', JSON.stringify(ytMembers));
         localStorage.setItem('jodyim_history', JSON.stringify(repayHistory));
         localStorage.setItem('jodyim_updated', String(lastUpdated));
+        localStorage.setItem('jodyim_yt_last_cycle', lastYtCycle);
       } catch (e) {
         console.warn('LocalStorage เต็ม แต่กำลังส่งขึ้น Google Drive');
       }
@@ -486,6 +538,7 @@
       try {
         const payload = JSON.stringify({
           updatedAt: lastUpdated,
+          lastYtCycle,
           loans,
           ytMembers,
           repayHistory
@@ -526,14 +579,28 @@
           const cloudTime = Number(data.updatedAt) || 0;
           if (manual || cloudTime >= lastUpdated) {
             loans = data.loans;
-            ytMembers = data.ytMembers;
+            ytMembers = data.ytMembers.map(m => ({
+              ...m,
+              fee: (Number(m.fee) === 65 || !m.fee) ? 79 : Number(m.fee)
+            }));
             repayHistory = Array.isArray(data.repayHistory) ? data.repayHistory : [];
+            if (data.lastYtCycle) {
+              lastYtCycle = data.lastYtCycle;
+            }
             lastUpdated = cloudTime || Date.now();
+
+            const autoBilledAfterSync = checkAutoYtBilling();
             localStorage.setItem('jodyim_loans', JSON.stringify(loans));
             localStorage.setItem('jodyim_yt', JSON.stringify(ytMembers));
             localStorage.setItem('jodyim_history', JSON.stringify(repayHistory));
             localStorage.setItem('jodyim_updated', String(lastUpdated));
+            localStorage.setItem('jodyim_yt_last_cycle', lastYtCycle);
             renderAll();
+
+            if (autoBilledAfterSync) {
+              await pushToDrive();
+              return;
+            }
           }
           const timeStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
           setSyncStatus('ok', `🟢 ซิงก์ Google Drive ล่าสุด ${timeStr} น.`);
@@ -689,6 +756,7 @@
       document.getElementById('repayModalTitle').innerText = `รับเงินคืนจาก "${item.name}"`;
       document.getElementById('repayModalSub').innerText = `ยอดค้างปัจจุบัน: ${item.amount.toLocaleString()} บาท`;
       document.getElementById('repayAmountGroup').classList.remove('hidden');
+      document.getElementById('repayYtMonthsGroup').classList.add('hidden');
       document.getElementById('repayAmountInput').value = item.amount;
 
       document.getElementById('repayModal').classList.add('active');
@@ -698,14 +766,35 @@
       const member = ytMembers.find(m => m.id === id);
       if (!member || member.unpaidMonths <= 0) return;
 
-      activeRepayTarget = { type: 'yt', id };
+      activeRepayTarget = { type: 'yt', id, fee: member.fee };
       clearImage('repay');
 
+      const totalOwed = member.fee * member.unpaidMonths;
       document.getElementById('repayModalTitle').innerText = `รับค่า YouTube จาก "${member.name}"`;
-      document.getElementById('repayModalSub').innerText = `ชำระ 1 เดือน เป็นเงิน ${member.fee.toLocaleString()} บาท`;
+      document.getElementById('repayModalSub').innerText = `ค้างทั้งหมด ${member.unpaidMonths} เดือน (รวม ${totalOwed.toLocaleString()} บาท)`;
       document.getElementById('repayAmountGroup').classList.add('hidden');
+      document.getElementById('repayYtMonthsGroup').classList.remove('hidden');
+
+      // สร้างตัวเลือกจำนวนเดือนตั้งแต่ 1 ถึงจำนวนเดือนที่ค้างทั้งหมด
+      const selectEl = document.getElementById('repayYtMonthsSelect');
+      let optionsHtml = '';
+      for (let m = member.unpaidMonths; m >= 1; m--) {
+        const label = m === member.unpaidMonths && m > 1
+          ? `จ่ายครบทั้งหมด ${m} เดือน (${(m * member.fee).toLocaleString()} ฿)`
+          : `${m} เดือน (${(m * member.fee).toLocaleString()} ฿)`;
+        optionsHtml += `<option value="${m}">${label}</option>`;
+      }
+      selectEl.innerHTML = optionsHtml;
+      updateYtPayPreview();
 
       document.getElementById('repayModal').classList.add('active');
+    }
+
+    function updateYtPayPreview() {
+      if (!activeRepayTarget || activeRepayTarget.type !== 'yt') return;
+      const months = parseInt(document.getElementById('repayYtMonthsSelect').value, 10) || 1;
+      const total = months * activeRepayTarget.fee;
+      document.getElementById('ytPayTotalAmount').innerText = `${total.toLocaleString()} ฿`;
     }
 
     function confirmRepay() {
@@ -739,14 +828,20 @@
         const member = ytMembers.find(m => m.id === activeRepayTarget.id);
         if (!member || member.unpaidMonths <= 0) return;
 
-        member.unpaidMonths -= 1;
+        const monthsPaid = Math.min(
+          parseInt(document.getElementById('repayYtMonthsSelect').value, 10) || 1,
+          member.unpaidMonths
+        );
+        const paidTotal = monthsPaid * member.fee;
+
+        member.unpaidMonths -= monthsPaid;
         repayHistory.unshift({
           id: Date.now(),
           name: member.name,
           category: 'YouTube Premium',
-          amount: member.fee,
+          amount: paidTotal,
           date: nowIso,
-          note: 'ชำระ 1 เดือน',
+          note: `ชำระ ${monthsPaid} เดือน`,
           image: repayImageTemp
         });
       }
@@ -757,13 +852,13 @@
 
     function openYtMemberModal() {
       document.getElementById('ytMemberName').value = '';
-      document.getElementById('ytMemberFee').value = '65';
+      document.getElementById('ytMemberFee').value = '79';
       document.getElementById('ytModal').classList.add('active');
     }
 
     function saveYtMember() {
       const name = document.getElementById('ytMemberName').value.trim();
-      const fee = parseFloat(document.getElementById('ytMemberFee').value) || 65;
+      const fee = parseFloat(document.getElementById('ytMemberFee').value) || 79;
       if (!name) return alert('กรุณากรอกชื่อเพื่อน');
       ytMembers.push({ id: Date.now(), name, fee, unpaidMonths: 1 });
       saveData(true);
@@ -772,7 +867,7 @@
 
     function addNewBillCycle() {
       if (ytMembers.length === 0) return alert('ยังไม่มีสมาชิกในตี้ กด "+ เพิ่มคน" ก่อนครับ');
-      if (confirm('ต้องการบวกยอดค้างเพิ่ม 1 เดือนให้สมาชิกทุกคนในตี้ใช่ไหม?')) {
+      if (confirm('ต้องการบวกยอดค้างเพิ่ม 1 เดือน (79 ฿) ให้สมาชิกทุกคนในตี้ใช่ไหม?')) {
         ytMembers.forEach(m => m.unpaidMonths += 1);
         saveData(true);
       }
@@ -807,7 +902,7 @@
       document.getElementById('subTotalLoan').innerText = totalLoans.toLocaleString() + ' ฿';
       document.getElementById('subTotalYt').innerText = totalYt.toLocaleString() + ' ฿';
 
-      // 1. Tab: สรุปรายคน
+      // 1. Tab: สรุป
       const personMap = {};
       loans.forEach(l => {
         if (!personMap[l.name]) personMap[l.name] = { name: l.name, loan: 0, yt: 0, count: 0 };
@@ -891,7 +986,7 @@
                 </p>
               </div>
               ${!isPaid
-                ? `<button onclick="openRepayYtModal(${m.id})" class="btn-action-yt">จ่าย 1 เดือน</button>`
+                ? `<button onclick="openRepayYtModal(${m.id})" class="btn-action-yt">ชำระเงิน</button>`
                 : `<span style="font-size:12px; background:var(--emerald-bg); color:var(--emerald); padding:6px 12px; border-radius:12px; font-weight:800;">เรียบร้อย</span>`
               }
             </div>
@@ -906,7 +1001,7 @@
       } else {
         historyListEl.innerHTML = repayHistory.map(h => {
           const isYt = h.category === 'YouTube Premium';
-          const catBadge = `<span class="badge-tag" style="background:${isYt ? 'var(--rose-bg)' : 'var(--emerald-bg)'}; color:${isYt ? 'var(--rose)' : 'var(--emerald)'};">${h.category}</span>`;
+          const catBadge = `<span class="badge-tag" style="background:${isYt ? 'var(--rose-bg)' : 'var(--emerald-bg)'}; color:${isYt ? 'var(--rose)' : 'var(--emerald)'};">${h.category}${h.note ? ` • ${h.note}` : ''}</span>`;
           const slipBtnHtml = h.image ? `<button onclick="openSlipModal('history', ${h.id})" class="btn-view-slip">📎 สลิปคืน</button>` : '';
           return `
             <div class="item-card">
@@ -924,8 +1019,13 @@
       }
     }
 
-    renderAll();
-    pullFromDrive(false);
+    const autoBilled = checkAutoYtBilling();
+    if (autoBilled) {
+      saveData(true);
+    } else {
+      renderAll();
+      pullFromDrive(false);
+    }
   </script>
 </body>
 </html>
