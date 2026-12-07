@@ -3,174 +3,242 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#059669">
+  <meta name="theme-color" content="#0f172a">
   <title>จดยืม - บันทึกยอดเงิน</title>
   <link rel="manifest" href="manifest.json">
 
   <style>
     :root {
-      --emerald: #059669;
-      --emerald-700: #047857;
-      --emerald-100: #d1fae5;
+      --bg-main: #0b1120;
+      --bg-card: #162032;
+      --bg-elevated: #1e293b;
+      --border-color: #283548;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --emerald: #10b981;
+      --emerald-dark: #059669;
+      --emerald-bg: rgba(16, 185, 129, 0.15);
       --rose: #f43f5e;
-      --bg: #f1f5f9;
-      --text: #1e293b;
-      --muted: #64748b;
+      --rose-bg: rgba(244, 63, 94, 0.15);
+      --amber: #f59e0b;
     }
+
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      background: var(--bg-main);
+      color: var(--text-main);
       line-height: 1.5;
-      padding-bottom: 96px;
+      padding-bottom: 100px;
     }
     .hidden { display: none !important; }
     .container { max-width: 480px; margin: 0 auto; }
 
     /* Header & Dashboard */
     .app-header {
-      background: var(--emerald);
-      color: #fff;
-      padding: 24px 20px 32px;
-      border-bottom-left-radius: 24px;
-      border-bottom-right-radius: 24px;
-      box-shadow: 0 4px 6px -1px rgba(0,0,0,.1);
+      background: linear-gradient(145deg, #132a2e 0%, #0f172a 100%);
+      border-bottom: 1px solid var(--border-color);
+      padding: 20px 18px 24px;
+      border-bottom-left-radius: 28px;
+      border-bottom-right-radius: 28px;
     }
     .app-header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-    .app-title { font-size: 20px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+    .app-title { font-size: 20px; font-weight: 800; display: flex; align-items: center; gap: 8px; color: #fff; }
 
-    .btn { border: none; cursor: pointer; border-radius: 9999px; padding: 6px 12px; font-weight: 700; font-size: 12px; color: #fff; }
-    .btn:active { transform: scale(.96); }
-    .btn-emerald { background: var(--emerald-700); }
-    .btn-emerald-soft { background: rgba(4,120,87,.5); }
+    .btn-top {
+      border: 1px solid var(--border-color);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      cursor: pointer;
+      border-radius: 9999px;
+      padding: 6px 12px;
+      font-weight: 700;
+      font-size: 12px;
+      transition: 0.15s;
+    }
+    .btn-top:active { transform: scale(0.95); }
 
-    .dashboard-card { background: rgba(4,120,87,.6); padding: 16px; border-radius: 16px; }
-    .dashboard-label { color: var(--emerald-100); font-size: 14px; font-weight: 500; }
-    .dashboard-value { font-size: 32px; font-weight: 900; margin-top: 4px; color: #fff; word-break: break-word; }
+    .dashboard-card {
+      background: rgba(30, 41, 59, 0.75);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      padding: 18px;
+      border-radius: 20px;
+    }
+    .dashboard-label { color: var(--text-muted); font-size: 13px; font-weight: 600; }
+    .dashboard-value { font-size: 34px; font-weight: 900; margin-top: 2px; color: var(--emerald); letter-spacing: -0.5px; }
+
+    .dashboard-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-color);
+    }
+    .split-box { background: var(--bg-main); padding: 10px 12px; border-radius: 12px; }
+    .split-title { font-size: 11px; color: var(--text-muted); }
+    .split-num { font-size: 16px; font-weight: 800; margin-top: 2px; }
 
     /* Tabs */
     .tabs-container { display: flex; gap: 8px; margin-top: 16px; padding: 0 16px; }
-    .tab-btn { flex: 1; padding: 12px 0; border-radius: 12px; font-size: 14px; font-weight: 700; border: none; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,.05); transition: 0.15s; }
-    .tab-loans-active { background: var(--emerald); color: #fff; }
-    .tab-yt-active { background: var(--rose); color: #fff; }
-    .tab-inactive { background: #fff; color: #475569; }
+    .tab-btn {
+      flex: 1; padding: 11px 0; border-radius: 12px; font-size: 13px; font-weight: 700;
+      border: 1px solid var(--border-color); cursor: pointer; transition: 0.15s;
+    }
+    .tab-summary-active { background: #3b82f6; color: #fff; border-color: #3b82f6; }
+    .tab-loans-active { background: var(--emerald-dark); color: #fff; border-color: var(--emerald-dark); }
+    .tab-yt-active { background: var(--rose); color: #fff; border-color: var(--rose); }
+    .tab-inactive { background: var(--bg-card); color: var(--text-muted); }
 
     /* Lists & Cards */
     .content-area { padding: 0 16px; }
-    .list { margin-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .list { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; }
     .item-card {
-      background: #fff;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
       border-radius: 16px;
-      padding: 16px;
+      padding: 15px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      box-shadow: 0 1px 3px rgba(0,0,0,.05);
     }
-    .item-info { display: flex; flex-direction: column; gap: 2px; max-width: 62%; }
-    .item-name { font-size: 16px; font-weight: 800; color: var(--text); word-break: break-word; }
-    .item-sub { font-size: 12px; color: #94a3b8; }
-    .item-note { font-size: 12px; color: var(--emerald-700); background: #ecfdf5; padding: 2px 8px; border-radius: 6px; display: inline-block; margin-top: 4px; word-break: break-word; width: fit-content; }
+    .item-info { display: flex; flex-direction: column; gap: 3px; max-width: 60%; }
+    .item-name { font-size: 16px; font-weight: 800; color: var(--text-main); word-break: break-word; }
+    .item-sub { font-size: 12px; color: var(--text-muted); }
+    .item-note {
+      font-size: 11px; color: var(--emerald); background: var(--emerald-bg);
+      padding: 2px 8px; border-radius: 6px; display: inline-block; margin-top: 4px; width: fit-content;
+    }
     .item-right { display: flex; align-items: center; gap: 10px; }
     .item-amount-loan { font-size: 18px; font-weight: 900; color: var(--emerald); }
 
-    .btn-action-loan { background: #ecfdf5; color: var(--emerald-700); border: 1px solid #a7f3d0; font-size: 12px; font-weight: 800; padding: 8px 12px; border-radius: 12px; cursor: pointer; }
-    .btn-action-loan:active { transform: scale(.95); }
+    .btn-action-loan {
+      background: var(--emerald-bg); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.3);
+      font-size: 12px; font-weight: 800; padding: 8px 12px; border-radius: 12px; cursor: pointer;
+    }
+    .btn-action-loan:active { transform: scale(0.95); }
 
-    .btn-action-yt { background: var(--rose); color: #fff; border: none; font-size: 12px; font-weight: 800; padding: 8px 12px; border-radius: 12px; cursor: pointer; box-shadow: 0 1px 2px rgba(244,63,94,.2); }
-    .btn-action-yt:active { transform: scale(.95); }
+    .btn-action-yt {
+      background: var(--rose); color: #fff; border: none;
+      font-size: 12px; font-weight: 800; padding: 8px 12px; border-radius: 12px; cursor: pointer;
+    }
+    .btn-action-yt:active { transform: scale(0.95); }
 
     .yt-header-card {
-      background: #fff; border-radius: 16px; padding: 16px; display: flex;
-      justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,.05); margin-top: 16px;
+      background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px;
+      padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; margin-top: 14px;
     }
 
     /* FAB */
     .fab {
       position: fixed; bottom: 24px; right: 24px; width: 56px; height: 56px; border-radius: 9999px;
-      background: var(--emerald); color: #fff; font-size: 32px; font-weight: 800; border: none;
+      background: var(--emerald-dark); color: #fff; font-size: 30px; font-weight: 800; border: none;
       display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 10px 15px -3px rgba(5,150,105,.4); cursor: pointer; z-index: 40;
+      box-shadow: 0 8px 20px rgba(5, 150, 105, 0.45); cursor: pointer; z-index: 40;
     }
-    .fab:active { transform: scale(.92); }
+    .fab:active { transform: scale(0.92); }
 
     /* Modals */
     .modal-overlay {
-      position: fixed; inset: 0; background: rgba(0,0,0,.5); display: none;
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75); display: none;
       align-items: center; justify-content: center; padding: 16px; z-index: 60;
+      backdrop-filter: blur(4px);
     }
     .modal-overlay.active { display: flex; }
     .modal-content {
-      background: #fff; width: 100%; max-width: 400px; border-radius: 24px; padding: 24px;
-      box-shadow: 0 20px 25px -5px rgba(0,0,0,.1); animation: modalSlideUp .2s ease-out;
+      background: var(--bg-card); border: 1px solid var(--border-color);
+      width: 100%; max-width: 400px; border-radius: 24px; padding: 24px;
+      animation: modalSlideUp .2s ease-out;
     }
     @keyframes modalSlideUp { from { transform: translateY(16px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-    .modal-title { font-size: 18px; font-weight: 900; margin-bottom: 16px; }
+    .modal-title { font-size: 18px; font-weight: 900; margin-bottom: 16px; color: #fff; }
 
     .form-group { margin-bottom: 14px; }
-    .form-label { font-size: 12px; color: var(--muted); font-weight: 700; display: block; margin-bottom: 4px; }
+    .form-label { font-size: 12px; color: var(--text-muted); font-weight: 700; display: block; margin-bottom: 6px; }
     .form-input, .form-textarea {
-      width: 100%; background: #f1f5f9; border: 2px solid transparent; border-radius: 12px;
-      padding: 10px 14px; font-size: 15px; outline: none; font-family: inherit;
+      width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); color: #fff;
+      border-radius: 12px; padding: 11px 14px; font-size: 15px; outline: none; font-family: inherit;
     }
-    .form-input:focus, .form-textarea:focus { border-color: var(--emerald); background: #fff; }
+    .form-input:focus, .form-textarea:focus { border-color: var(--emerald); }
     .form-textarea { height: 110px; resize: none; font-family: monospace; font-size: 12px; }
+    input[type="datetime-local"]::-webkit-calendar-picker-indicator { filter: invert(1); }
 
     .chip-container { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .chip-btn { font-size: 12px; background: #ecfdf5; color: var(--emerald-700); border: 1px solid #a7f3d0; padding: 4px 10px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    .chip-btn {
+      font-size: 12px; background: var(--emerald-bg); color: var(--emerald);
+      border: 1px solid rgba(16, 185, 129, 0.3); padding: 4px 10px; border-radius: 8px; cursor: pointer; font-weight: 600;
+    }
 
     .modal-btns { display: flex; gap: 8px; margin-top: 20px; }
     .btn-modal { flex: 1; padding: 12px 0; border-radius: 12px; font-size: 15px; font-weight: 800; border: none; cursor: pointer; }
-    .btn-modal-cancel { background: #f1f5f9; color: #475569; }
-    .btn-modal-save-loan { background: var(--emerald); color: #fff; }
+    .btn-modal-cancel { background: var(--bg-elevated); color: var(--text-muted); }
+    .btn-modal-save-loan { background: var(--emerald-dark); color: #fff; }
     .btn-modal-save-yt { background: var(--rose); color: #fff; }
 
-    .empty-text { text-align: center; color: #94a3b8; font-size: 14px; padding: 32px 0; }
+    .empty-text { text-align: center; color: var(--text-muted); font-size: 14px; padding: 36px 0; }
+    .badge-tag { font-size: 11px; padding: 2px 7px; border-radius: 6px; font-weight: 700; }
   </style>
 </head>
 <body>
 
   <div class="container">
-    <!-- Header & Dashboard Card -->
+    <!-- Header & Dashboard -->
     <div class="app-header">
       <div class="app-header-top">
         <h1 class="app-title">📒 จดยืม</h1>
         <div style="display:flex; gap:6px;">
-          <button onclick="openImportModal()" class="btn btn-emerald-soft">⬇ นำเข้า</button>
-          <button onclick="exportData()" class="btn btn-emerald">สำรองข้อมูล</button>
+          <button onclick="openImportModal()" class="btn-top">⬇ นำเข้า</button>
+          <button onclick="exportData()" class="btn-top">สำรองข้อมูล</button>
         </div>
       </div>
+
       <div class="dashboard-card">
         <p class="dashboard-label">ยอดรอรับคืนทั้งหมด</p>
         <p id="totalPending" class="dashboard-value">0 ฿</p>
+
+        <div class="dashboard-split">
+          <div class="split-box">
+            <p class="split-title">💸 ยืมเงินทั่วไป</p>
+            <p id="subTotalLoan" class="split-num" style="color: var(--emerald);">0 ฿</p>
+          </div>
+          <div class="split-box">
+            <p class="split-title">📺 YouTube Premium</p>
+            <p id="subTotalYt" class="split-num" style="color: var(--rose);">0 ฿</p>
+          </div>
+        </div>
       </div>
     </div>
 
-    <!-- Tabs -->
+    <!-- Navigation Tabs -->
     <div class="tabs-container">
-      <button onclick="switchTab('loans')" id="tab-loans" class="tab-btn tab-loans-active">
-        💸 ยืมเงินทั่วไป
+      <button onclick="switchTab('summary')" id="tab-summary" class="tab-btn tab-summary-active">
+        📊 สรุปรายคน
+      </button>
+      <button onclick="switchTab('loans')" id="tab-loans" class="tab-btn tab-inactive">
+        💸 รายการยืม
       </button>
       <button onclick="switchTab('yt')" id="tab-yt" class="tab-btn tab-inactive">
-        📺 YouTube Premium
+        📺 YouTube
       </button>
     </div>
 
     <div class="content-area">
-      <!-- Section 1: ยืมเงินทั่วไป -->
-      <div id="section-loans" class="list"></div>
+      <!-- Tab 1: Dashboard สรุปรายบุคคล -->
+      <div id="section-summary" class="list"></div>
 
-      <!-- Section 2: YouTube Premium -->
+      <!-- Tab 2: รายการยืมเงินแยกตามบิล -->
+      <div id="section-loans" class="list hidden"></div>
+
+      <!-- Tab 3: YouTube Premium -->
       <div id="section-yt" class="hidden">
         <div class="yt-header-card">
           <div>
-            <p style="font-size:12px; color:#94a3b8;">จัดการกลุ่มหาร</p>
-            <p style="font-size:16px; font-weight:800; color:#334155;">YouTube Family</p>
+            <p style="font-size:11px; color:var(--text-muted);">จัดการกลุ่มหาร</p>
+            <p style="font-size:15px; font-weight:800; color:#fff;">YouTube Family</p>
           </div>
           <div style="display:flex; gap:6px;">
-            <button onclick="addNewBillCycle()" class="btn-action-yt">+ ตัดรอบเดือนใหม่</button>
-            <button onclick="openYtMemberModal()" class="btn-modal-cancel" style="font-size:12px; font-weight:800; padding:8px 12px; border-radius:12px; border:none; cursor:pointer;">+ เพิ่มคนหาร</button>
+            <button onclick="addNewBillCycle()" class="btn-action-yt">+ ตัดรอบเดือน</button>
+            <button onclick="openYtMemberModal()" class="btn-top" style="border-radius:12px; padding:8px 12px;">+ เพิ่มคน</button>
           </div>
         </div>
         <div id="ytList" class="list"></div>
@@ -192,10 +260,10 @@
       </div>
       <div class="form-group">
         <label class="form-label">จำนวนเงิน (บาท)</label>
-        <input type="number" id="borrowAmount" placeholder="0" class="form-input" style="font-size:20px; font-weight:800;">
+        <input type="number" id="borrowAmount" placeholder="0" class="form-input" style="font-size:22px; font-weight:800; color:var(--emerald);">
       </div>
       <div class="form-group">
-        <label class="form-label">วันที่ยืม (แก้ย้อนหลังได้)</label>
+        <label class="form-label">วันที่ยืม (ค่าเริ่มต้นคือตอนนี้ แก้ย้อนหลังได้)</label>
         <input type="datetime-local" id="borrowDate" class="form-input" style="font-size:14px;">
       </div>
       <div class="form-group">
@@ -228,7 +296,7 @@
     </div>
   </div>
 
-  <!-- Modal 3: นำเข้าข้อมูล (Import JSON) -->
+  <!-- Modal 3: นำเข้าข้อมูล -->
   <div id="importModal" class="modal-overlay">
     <div class="modal-content">
       <h2 class="modal-title">กู้คืนข้อมูลสำรอง</h2>
@@ -248,8 +316,28 @@
       navigator.serviceWorker.register('sw.js');
     }
 
-    let loans = JSON.parse(localStorage.getItem('jodyim_loans')) || [];
-    let ytMembers = JSON.parse(localStorage.getItem('jodyim_yt')) || [];
+    // โหลดและทำความสะอาดข้อมูลเก่าป้องกัน Error
+    let rawLoans = [];
+    let rawYt = [];
+    try {
+      rawLoans = JSON.parse(localStorage.getItem('jodyim_loans')) || [];
+      rawYt = JSON.parse(localStorage.getItem('jodyim_yt')) || [];
+    } catch (e) {}
+
+    let loans = Array.isArray(rawLoans) ? rawLoans.map((l, idx) => ({
+      id: l.id || (Date.now() + idx),
+      name: String(l.name || 'ไม่ระบุชื่อ').trim(),
+      amount: Number(l.amount) || 0,
+      date: l.date || new Date().toISOString().slice(0, 16),
+      note: l.note ? String(l.note) : ''
+    })).filter(l => l.amount > 0) : [];
+
+    let ytMembers = Array.isArray(rawYt) ? rawYt.map((m, idx) => ({
+      id: m.id || (Date.now() + idx + 1000),
+      name: String(m.name || 'ไม่ระบุชื่อ').trim(),
+      fee: Number(m.fee) || 65,
+      unpaidMonths: Number(m.unpaidMonths) || 0
+    })) : [];
 
     function saveData() {
       localStorage.setItem('jodyim_loans', JSON.stringify(loans));
@@ -258,16 +346,13 @@
     }
 
     function switchTab(tab) {
+      document.getElementById('section-summary').classList.toggle('hidden', tab !== 'summary');
       document.getElementById('section-loans').classList.toggle('hidden', tab !== 'loans');
       document.getElementById('section-yt').classList.toggle('hidden', tab !== 'yt');
 
-      document.getElementById('tab-loans').className = tab === 'loans'
-        ? 'tab-btn tab-loans-active'
-        : 'tab-btn tab-inactive';
-
-      document.getElementById('tab-yt').className = tab === 'yt'
-        ? 'tab-btn tab-yt-active'
-        : 'tab-btn tab-inactive';
+      document.getElementById('tab-summary').className = tab === 'summary' ? 'tab-btn tab-summary-active' : 'tab-btn tab-inactive';
+      document.getElementById('tab-loans').className = tab === 'loans' ? 'tab-btn tab-loans-active' : 'tab-btn tab-inactive';
+      document.getElementById('tab-yt').className = tab === 'yt' ? 'tab-btn tab-yt-active' : 'tab-btn tab-inactive';
     }
 
     function closeModal(id) {
@@ -282,7 +367,7 @@
       document.getElementById('borrowAmount').value = '';
       document.getElementById('borrowNote').value = '';
 
-      const uniqueNames = [...new Set(loans.map(l => l.name))];
+      const uniqueNames = [...new Set([...loans.map(l => l.name), ...ytMembers.map(m => m.name)])];
       document.getElementById('recentNames').innerHTML = uniqueNames.map(name =>
         `<button type="button" onclick="document.getElementById('borrowerName').value='${name}'" class="chip-btn">${name}</button>`
       ).join('');
@@ -308,7 +393,7 @@
     function repayLoan(id) {
       const item = loans.find(l => l.id === id);
       if (!item) return;
-      const paid = prompt(`"${item.name}" ค้างอยู่ ${item.amount} บาท\nใส่ยอดที่คืน (ถ้าคืนครบกด ตกลง ได้เลย):`, item.amount);
+      const paid = prompt(`"${item.name}" ค้างอยู่ ${item.amount.toLocaleString()} บาท\nใส่ยอดที่คืน (ถ้าคืนครบกด ตกลง ได้เลย):`, item.amount);
       if (paid === null) return;
 
       const paidNum = parseFloat(paid);
@@ -338,7 +423,7 @@
     }
 
     function addNewBillCycle() {
-      if (ytMembers.length === 0) return alert('ยังไม่มีสมาชิกในตี้ กด "+ เพิ่มคนหาร" ก่อนครับ');
+      if (ytMembers.length === 0) return alert('ยังไม่มีสมาชิกในตี้ กด "+ เพิ่มคน" ก่อนครับ');
       if (confirm('ต้องการบวกยอดค้างเพิ่ม 1 เดือนให้สมาชิกทุกคนในตี้ใช่ไหม?')) {
         ytMembers.forEach(m => m.unpaidMonths += 1);
         saveData();
@@ -360,24 +445,71 @@
       }
     }
 
+    function formatThaiDate(dateStr) {
+      const d = new Date(dateStr);
+      if (isNaN(d.getTime())) return 'ไม่ระบุวันที่';
+      return d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' น.';
+    }
+
     function renderAll() {
       const totalLoans = loans.reduce((sum, l) => sum + l.amount, 0);
       const totalYt = ytMembers.reduce((sum, m) => sum + (m.fee * m.unpaidMonths), 0);
-      document.getElementById('totalPending').innerText = (totalLoans + totalYt).toLocaleString() + ' ฿';
 
-      const loanListEl = document.getElementById('loanList');
+      document.getElementById('totalPending').innerText = (totalLoans + totalYt).toLocaleString() + ' ฿';
+      document.getElementById('subTotalLoan').innerText = totalLoans.toLocaleString() + ' ฿';
+      document.getElementById('subTotalYt').innerText = totalYt.toLocaleString() + ' ฿';
+
+      // 1. Render Tab: Dashboard สรุปรวมรายคน (Summary)
+      const personMap = {};
+      loans.forEach(l => {
+        if (!personMap[l.name]) personMap[l.name] = { name: l.name, loan: 0, yt: 0, count: 0 };
+        personMap[l.name].loan += l.amount;
+        personMap[l.name].count += 1;
+      });
+      ytMembers.forEach(m => {
+        const owed = m.fee * m.unpaidMonths;
+        if (owed > 0) {
+          if (!personMap[m.name]) personMap[m.name] = { name: m.name, loan: 0, yt: 0, count: 0 };
+          personMap[m.name].yt += owed;
+        }
+      });
+
+      const summaryList = Object.values(personMap).sort((a, b) => (b.loan + b.yt) - (a.loan + a.yt));
+      const summaryEl = document.getElementById('section-summary');
+      if (summaryList.length === 0) {
+        summaryEl.innerHTML = `<p class="empty-text">ไม่มีใครค้างเงินในตอนนี้ 🎉</p>`;
+      } else {
+        summaryEl.innerHTML = summaryList.map(p => {
+          const totalPerson = p.loan + p.yt;
+          let badges = '';
+          if (p.loan > 0) badges += `<span class="badge-tag" style="background:var(--emerald-bg); color:var(--emerald);">ยืม ${p.loan.toLocaleString()} ฿ (${p.count} รายการ)</span> `;
+          if (p.yt > 0) badges += `<span class="badge-tag" style="background:var(--rose-bg); color:var(--rose);">YT ${p.yt.toLocaleString()} ฿</span>`;
+          return `
+            <div class="item-card">
+              <div class="item-info" style="max-width:68%;">
+                <p class="item-name">${p.name}</p>
+                <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:4px;">${badges}</div>
+              </div>
+              <div class="item-right">
+                <span style="font-size:20px; font-weight:900; color:#fff;">${totalPerson.toLocaleString()} ฿</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 2. Render Tab: รายการยืมแยกตามบิล (Loans)
+      const loanListEl = document.getElementById('section-loans');
       if (loans.length === 0) {
         loanListEl.innerHTML = `<p class="empty-text">ยังไม่มีรายการค้างยืม 🎉</p>`;
       } else {
         loanListEl.innerHTML = loans.map(l => {
-          const d = new Date(l.date);
-          const dateStr = d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' });
           const noteHtml = l.note ? `<span class="item-note">📝 ${l.note}</span>` : '';
           return `
             <div class="item-card">
               <div class="item-info">
                 <p class="item-name">${l.name}</p>
-                <p class="item-sub">ยืมเมื่อ ${dateStr} น.</p>
+                <p class="item-sub">ยืมเมื่อ ${formatThaiDate(l.date)}</p>
                 ${noteHtml}
               </div>
               <div class="item-right">
@@ -389,9 +521,10 @@
         }).join('');
       }
 
+      // 3. Render Tab: YouTube Premium
       const ytListEl = document.getElementById('ytList');
       if (ytMembers.length === 0) {
-        ytListEl.innerHTML = `<p class="empty-text">กด "+ เพิ่มคนหาร" เพื่อสร้างตี้ YouTube</p>`;
+        ytListEl.innerHTML = `<p class="empty-text">กด "+ เพิ่มคน" เพื่อสร้างตี้ YouTube</p>`;
       } else {
         ytListEl.innerHTML = ytMembers.map(m => {
           const owed = m.fee * m.unpaidMonths;
@@ -399,17 +532,17 @@
           return `
             <div class="item-card">
               <div class="item-info">
-                <div style="display:flex; align-items:center; gap:6px;">
+                <div style="display:flex; align-items:center; gap:8px;">
                   <p class="item-name">${m.name}</p>
-                  <button onclick="removeYtMember(${m.id})" style="background:none; border:none; color:#cbd5e1; cursor:pointer; font-size:14px;">✕</button>
+                  <button onclick="removeYtMember(${m.id})" style="background:none; border:none; color:#475569; cursor:pointer; font-size:14px;">✕</button>
                 </div>
-                <p style="font-size:12px; font-weight:700; color:${isPaid ? '#059669' : '#f43f5e'};">
+                <p style="font-size:12px; font-weight:700; color:${isPaid ? 'var(--emerald)' : 'var(--rose)'};">
                   ${isPaid ? '✓ จ่ายครบแล้ว' : `ค้าง ${m.unpaidMonths} เดือน (${owed.toLocaleString()} ฿)`}
                 </p>
               </div>
               ${!isPaid
                 ? `<button onclick="payYt(${m.id})" class="btn-action-yt">จ่ายแล้ว 1 เดือน</button>`
-                : `<span style="font-size:12px; background:#ecfdf5; color:#059669; padding:6px 12px; border-radius:12px; font-weight:800;">เรียบร้อย</span>`
+                : `<span style="font-size:12px; background:var(--emerald-bg); color:var(--emerald); padding:6px 12px; border-radius:12px; font-weight:800;">เรียบร้อย</span>`
               }
             </div>
           `;
@@ -420,7 +553,7 @@
     function exportData() {
       const dataStr = JSON.stringify({ loans, ytMembers });
       navigator.clipboard.writeText(dataStr).then(() => {
-        alert('✅ คัดลอกข้อมูลสำรองลง Clipboard แล้ว! นำไปวางเก็บในโน้ตหรือแชทส่วนตัวได้เลย');
+        alert('✅ คัดลอกข้อมูลสำรองลง Clipboard แล้ว!');
       }).catch(() => {
         prompt('คัดลอกข้อความด้านล่างนี้เก็บไว้:', dataStr);
       });
